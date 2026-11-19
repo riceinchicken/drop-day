@@ -31,6 +31,14 @@ int main()
 		{
 		    catcherX += catcherSpeed * deltaTime;
 		}
+		if (catcherX < 0.f)
+		{
+			catcherX = 0.f;
+		}
+		if (catcherX > 680.f)
+		{
+			catcherX = 680.f;
+		}
 			catcher.setPosition({ catcherX,550.f });
 
 		window.clear(sf::Color(30, 30, 40));
