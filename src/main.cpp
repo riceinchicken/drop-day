@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <iostream>
+#include <cmath>
 
 int main()
 {
@@ -62,9 +63,21 @@ int main()
 		}
 		catcher.setPosition({ catcherX,550.f });
 		lightRadius -= 12.f * deltaTime;
+		if (lightRadius < 0.f)
+		{
+			std::cout << "The light went out. Final Score:" << score << "\n";
+			window.close();
+		}
+		if (lightRadius > 300.f)
+		{
+			lightRadius = 300.f;
+		}
 		light.setRadius(lightRadius);
 		light.setPosition({ catcherX + 60.f - lightRadius, 560.f - lightRadius });
 		firefly.setPosition({ fireflyX,fireflyY });
+		float dx = (fireflyX + 8.f) - (catcherX + 60.f);
+		float dy = (fireflyY + 8.f) - 560.f;
+		float distance = std::sqrt(dx * dx + dy * dy);
 		if (fireflyY + 16.f > 550.f && fireflyY < 570.f && fireflyX + 16.f > catcherX && fireflyX < catcherX + 120.f)
 		{
 			score += 1;
@@ -79,7 +92,10 @@ int main()
 		window.clear(sf::Color(5, 5, 15));
 		window.draw(light);
 		window.draw(catcher);
-		window.draw(firefly);
+		if (lightRadius > distance)
+		{
+			window.draw(firefly);
+		}
 		window.display();
 	}
 }
