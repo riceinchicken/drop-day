@@ -1,15 +1,17 @@
 #include <SFML/Graphics.hpp>
 #include <optional>
 #include <cstdlib>
+#include <ctime>
+#include <iostream>
 
 int main()
 {
+	srand(unsigned(time(nullptr)));
 	sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "Catch Game");
 	window.setFramerateLimit(60);
 	float catcherSpeed = 400.f;
 	float catcherX = 340.f;
 	sf::CircleShape firefly(8.f);
-	sf::Color::Yellow;
 	float fireflyX = 400.f;
 	float fireflyY = 0.f;
 	float fireflySpeed = 150.f;
@@ -21,6 +23,7 @@ int main()
 	catcher.setFillColor(sf::Color::White);
 	catcher.setPosition({ 340.f,550.f });
 	sf::Clock clock;
+	int score = 0;
 	while (window.isOpen())
 	{
 		float deltaTime = clock.restart().asSeconds();
@@ -57,6 +60,14 @@ int main()
 			}
 			catcher.setPosition({ catcherX,550.f });
 			firefly.setPosition({ fireflyX,fireflyY });
+			if (fireflyY + 16.f > 550.f && fireflyY < 570.f && fireflyX + 16.f > catcherX && fireflyX < catcherX + 120.f)
+			{
+				score += 1;
+				std::cout << "Score: " << score << "\n";
+				fireflyY = 0.f;
+				fireflyX = float(rand() % 784);
+			}
+		
 
 		window.clear(sf::Color(30, 30, 40));
 		window.draw(catcher);
