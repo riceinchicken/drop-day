@@ -4,53 +4,62 @@
 #include <ctime>
 #include <iostream>
 #include <cmath>
+#include <vector>
+
 struct Firefly
 {
 	float x;
 	float y;
 	float speed;
 };
+
 int main()
 {
 	srand(unsigned(time(nullptr)));
 	sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "Catch Game");
 	window.setFramerateLimit(60);
+
 	float catcherSpeed = 400.f;
 	float catcherX = 340.f;
-	sf::CircleShape fireflyShape(8.f);
-	
+	sf::RectangleShape catcher({ 120.f, 20.f });
+	catcher.setFillColor(sf::Color::White);
 
-	Firefly firefly;
-	firefly.x = 400.f;
-	firefly.y = 0.f;
-	firefly.speed = 150.f;
-	fireflyShape.setPosition({ firefly.x,firefly.y });
+	sf::CircleShape fireflyShape(8.f);
 	fireflyShape.setFillColor(sf::Color::Yellow);
+
+	std::vector<Firefly> fireflies;
+	for (int i = 0; i < 5; i++)
+	{
+		Firefly newFirefly;
+		newFirefly.x = float(rand() % 784);
+		newFirefly.y = float(rand() % 600) - 600.f;
+		newFirefly.speed = 150.f;
+		fireflies.push_back(newFirefly);
+	}
+
 	float lightRadius = 220.f;
 	sf::CircleShape light(lightRadius);
 	light.setFillColor(sf::Color(255, 210, 120, 45));
 
-	sf::RectangleShape catcher({ 120.f, 20.f });
-	catcher.setFillColor(sf::Color::White);
-	catcher.setPosition({ 340.f,550.f });
 	sf::Clock clock;
 	int score = 0;
+
 	while (window.isOpen())
 	{
 		float deltaTime = clock.restart().asSeconds();
+
 		while (const std::optional event = window.pollEvent())
 		{
 			if (event->is<sf::Event::Closed>())
 			{
 				window.close();
 			}
-
 		}
+
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
 		{
 			catcherX -= catcherSpeed * deltaTime;
 		}
-
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
 		{
 			catcherX += catcherSpeed * deltaTime;
@@ -63,15 +72,30 @@ int main()
 		{
 			catcherX = 680.f;
 		}
-		firefly.y += firefly.speed * deltaTime;
-		if (firefly.y > 600.f)
+		catcher.setPosition({ catcherX, 550.f });
+
+		for (Firefly& firefly : fireflies)
 		{
-			Firefly (firefly);
-			firefly.x = 400.f;
-			firefly.y = 0.f;
-			firefly.speed = 150.f;
+			firefly.y += firefly.speed * deltaTime;
+
+			if (firefly.y > 600.f)
+			{
+				firefly.y = 0.f;
+				firefly.x = float(rand() % 784);
+				firefly.speed = 150.f;
+			}
+
+			if (firefly.y + 16.f > 550.f && firefly.y < 570.f && firefly.x + 16.f > catcherX && firefly.x < catcherX + 120.f)
+			{
+				score += 1;
+				std::cout << "Score: " << score << "\n";
+				firefly.y = 0.f;
+				firefly.x = float(rand() % 784);
+				firefly.speed += 15.f;
+				lightRadius += 35.f;
+			}
 		}
-		catcher.setPosition({ catcherX,550.f });
+
 		lightRadius -= 12.f * deltaTime;
 		if (lightRadius < 0.f)
 		{
@@ -84,28 +108,24 @@ int main()
 		}
 		light.setRadius(lightRadius);
 		light.setPosition({ catcherX + 60.f - lightRadius, 560.f - lightRadius });
-		fireflyShape.setPosition({ firefly.x,firefly.y });
-		float dx = (firefly.x + 8.f) - (catcherX + 60.f);
-		float dy = ((firefly.y + 8.f) - 560.f);
-		float distance = std::sqrt(dx * dx + dy * dy);
-		if (firefly.y + 16.f > 550.f && firefly.y < 570.f && firefly.x + 16.f > catcherX && firefly.x < catcherX + 120.f)
-		{
-			score += 1;
-			std::cout << "Score: " << score << "\n";
-			firefly.y = 0.f;
-			firefly.x = float(rand() % 784);
-			firefly.speed += 15.f;
-			lightRadius += 35.f;
-		}
-
 
 		window.clear(sf::Color(5, 5, 15));
 		window.draw(light);
 		window.draw(catcher);
-		if (lightRadius > distance)
+
+		for (Firefly& firefly : fireflies)
 		{
-			window.draw(fireflyShape);
+			float dx = (firefly.x + 8.f) - (catcherX + 60.f);
+			float dy = (firefly.y + 8.f) - 560.f;
+			float distance = std::sqrt(dx * dx + dy * dy);
+
+			if (lightRadius > distance)
+			{
+				fireflyShape.setPosition({ firefly.x, firefly.y });
+				window.draw(fireflyShape);
+			}
 		}
+
 		window.display();
 	}
 }
