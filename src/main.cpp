@@ -11,6 +11,7 @@ struct Firefly
 	float x;
 	float y;
 	float speed;
+	bool cursed;
 };
 
 int main()
@@ -34,8 +35,11 @@ int main()
 		newFirefly.x = float(rand() % 784);
 		newFirefly.y = float(rand() % 600) - 600.f;
 		newFirefly.speed = 150.f;
+		newFirefly.cursed = false;
 		fireflies.push_back(newFirefly);
 	}
+	fireflies[0].cursed = true;
+	fireflies[1].cursed = true;
 
 	float lightRadius = 220.f;
 	sf::CircleShape light(lightRadius);
@@ -122,6 +126,14 @@ int main()
 			if (lightRadius > distance)
 			{
 				fireflyShape.setPosition({ firefly.x, firefly.y });
+				if (firefly.cursed)
+				{
+					fireflyShape.setFillColor(sf::Color::Red);
+				}
+				else
+				{
+					fireflyShape.setFillColor(sf::Color::Yellow);
+				}
 				window.draw(fireflyShape);
 			}
 		}
