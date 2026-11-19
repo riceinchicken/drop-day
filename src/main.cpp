@@ -4,7 +4,12 @@
 #include <ctime>
 #include <iostream>
 #include <cmath>
-
+struct Firefly
+{
+	float x;
+	float y;
+	float speed;
+};
 int main()
 {
 	srand(unsigned(time(nullptr)));
@@ -12,12 +17,15 @@ int main()
 	window.setFramerateLimit(60);
 	float catcherSpeed = 400.f;
 	float catcherX = 340.f;
-	sf::CircleShape firefly(8.f);
-	float fireflyX = 400.f;
-	float fireflyY = 0.f;
-	float fireflySpeed = 150.f;
-	firefly.setPosition({ fireflyX,fireflyY });
-	firefly.setFillColor(sf::Color::Yellow);
+	sf::CircleShape fireflyShape(8.f);
+	
+
+	Firefly firefly;
+	firefly.x = 400.f;
+	firefly.y = 0.f;
+	firefly.speed = 150.f;
+	fireflyShape.setPosition({ firefly.x,firefly.y });
+	fireflyShape.setFillColor(sf::Color::Yellow);
 	float lightRadius = 220.f;
 	sf::CircleShape light(lightRadius);
 	light.setFillColor(sf::Color(255, 210, 120, 45));
@@ -55,17 +63,19 @@ int main()
 		{
 			catcherX = 680.f;
 		}
-		fireflyY += fireflySpeed * deltaTime;
-		if (fireflyY > 600.f)
+		firefly.y += firefly.speed * deltaTime;
+		if (firefly.y > 600.f)
 		{
-			fireflyY = 0.f;
-			fireflyX = float(rand() % 784);
+			Firefly (firefly);
+			firefly.x = 400.f;
+			firefly.y = 0.f;
+			firefly.speed = 150.f;
 		}
 		catcher.setPosition({ catcherX,550.f });
 		lightRadius -= 12.f * deltaTime;
 		if (lightRadius < 0.f)
 		{
-			std::cout << "The light went out. Final Score:" << score << "\n";
+			std::cout << "GG /SCORE:" << score << "\n";
 			window.close();
 		}
 		if (lightRadius > 300.f)
@@ -74,17 +84,17 @@ int main()
 		}
 		light.setRadius(lightRadius);
 		light.setPosition({ catcherX + 60.f - lightRadius, 560.f - lightRadius });
-		firefly.setPosition({ fireflyX,fireflyY });
-		float dx = (fireflyX + 8.f) - (catcherX + 60.f);
-		float dy = (fireflyY + 8.f) - 560.f;
+		fireflyShape.setPosition({ firefly.x,firefly.y });
+		float dx = (firefly.x + 8.f) - (catcherX + 60.f);
+		float dy = ((firefly.y + 8.f) - 560.f);
 		float distance = std::sqrt(dx * dx + dy * dy);
-		if (fireflyY + 16.f > 550.f && fireflyY < 570.f && fireflyX + 16.f > catcherX && fireflyX < catcherX + 120.f)
+		if (firefly.y + 16.f > 550.f && firefly.y < 570.f && firefly.x + 16.f > catcherX && firefly.x < catcherX + 120.f)
 		{
 			score += 1;
 			std::cout << "Score: " << score << "\n";
-			fireflyY = 0.f;
-			fireflyX = float(rand() % 784);
-			fireflySpeed += 15.f;
+			firefly.y = 0.f;
+			firefly.x = float(rand() % 784);
+			firefly.speed += 15.f;
 			lightRadius += 35.f;
 		}
 
@@ -94,7 +104,7 @@ int main()
 		window.draw(catcher);
 		if (lightRadius > distance)
 		{
-			window.draw(firefly);
+			window.draw(fireflyShape);
 		}
 		window.display();
 	}
