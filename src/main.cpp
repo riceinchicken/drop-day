@@ -7,6 +7,9 @@
 const unsigned int windowWidth = 800;
 const unsigned int windowHeight = 600;
 
+//-----Animation-----
+const float frameTime = 0.25f;
+
 // ----- Pixels -----
 const float pixelSize = 20.f;
 
@@ -14,7 +17,6 @@ const float pixelSize = 20.f;
 const int spriteRows = 13;
 const int spriteColumns = 13;
 const std::string playerSprite[13] =
-
 {
 	".....###.....",
 	"....#####....",
@@ -58,7 +60,7 @@ void HandleEvents(sf::RenderWindow& window)
 	}
 }
 
-void DrawSprite(sf::RenderWindow& window, sf::RectangleShape& pixel,const std::string sprite[], float x, float y)
+void DrawSprite(sf::RenderWindow& window, sf::RectangleShape& pixel, const std::string sprite[], float x, float y)
 {
 	for (int row = 0; row < spriteRows; row++)
 	{
@@ -76,15 +78,31 @@ int main()
 {
 	sf::RenderWindow window(sf::VideoMode({ windowWidth, windowHeight }), "Catch Game");
 	window.setFramerateLimit(60);
-
+	sf::Clock clock;
 	sf::RectangleShape pixel({ pixelSize, pixelSize });
-
+	float animationTimer = 0.f;
+	bool showStepFrame = false;
 	while (window.isOpen())
 	{
+		float deltaTime = clock.restart().asSeconds();
 		HandleEvents(window);
+		animationTimer += deltaTime;
+		if (animationTimer > frameTime)
+		{
+			animationTimer = 0.f;
+			showStepFrame = !showStepFrame;
+		}
 		window.clear(sf::Color::Black);
-		DrawSprite(window, pixel, playerSprite, 270.f, 170.f);
-		DrawSprite(window, pixel, playerSpriteStep, 20.f, 300.f);
+
+		if (showStepFrame)
+		{
+			DrawSprite(window, pixel, playerSpriteStep, 270.f, 170.f);
+		}
+		else
+		{
+			DrawSprite(window, pixel, playerSprite, 270.f, 170.f);
+		}
 		window.display();
+
 	}
 }
