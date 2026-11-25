@@ -5,6 +5,7 @@
 #include <ctime>
 #include <cmath>
 #include <iostream>
+#include <vector>
 
 // ----- Window -----
 const unsigned int windowWidth = 800;
@@ -19,6 +20,7 @@ const float playerSpeed = 200.f;
 // ----- Fireflies -----
 const float fireflySpeed = 120.f;
 const float catchDistance = 30.f;
+const int fireflyCount = 5;
 
 struct Firefly
 {
@@ -201,17 +203,28 @@ int main()
 	bool isWalking = true;
 	bool showStepFrame = false;
 	int score = 0;
-	Firefly firefly;
-	ResetFirefly(firefly);
-	
-	firefly.speed = fireflySpeed;
+
+	std::vector<Firefly> fireflies;
+	for (int i = 0; i < fireflyCount; i++)
+	{
+		Firefly newFirefly;
+		ResetFirefly(newFirefly);
+		newFirefly.y = -float(rand() % windowHeight);
+		newFirefly.speed = fireflySpeed;
+		fireflies.push_back(newFirefly);
+	}
+
 	while (window.isOpen())
 	{
 		float deltaTime = clock.restart().asSeconds();
 		HandleEvents(window);
 		MovePlayer(playerX, facingLeft, deltaTime, isWalking);
-		UpdateFirefly(firefly, deltaTime);
-		CheckCatch(firefly, playerX, playerY, score);
+		for (int i = 0; i < fireflyCount; i++)
+		{
+			UpdateFirefly(fireflies[i], deltaTime);
+			CheckCatch(fireflies[i], playerX, playerY, score);
+		}
+
 		animationTimer += deltaTime;
 		if (animationTimer > frameTime)
 		{
@@ -233,7 +246,10 @@ int main()
 		{
 			DrawSprite(window, pixel, playerSideSprite, playerX, playerY, facingLeft);
 		}
-		DrawSprite(window, pixel, fireflySprite, firefly.x, firefly.y, false);
+		for (int i = 0; i < fireflyCount; i++)
+		{
+			DrawSprite(window, pixel, fireflySprite, fireflies[i].x, fireflies[i].y, false);
+		}
 		window.display();
 	}
 }
