@@ -63,13 +63,18 @@ void HandleEvents(sf::RenderWindow& window)
 	}
 }
 
-void DrawSprite(sf::RenderWindow& window, sf::RectangleShape& pixel, const std::string sprite[], float x, float y)
+void DrawSprite(sf::RenderWindow& window, sf::RectangleShape& pixel, const std::string sprite[], float x, float y, bool flipped)
 {
 	for (int row = 0; row < spriteRows; row++)
 	{
 		for (int column = 0; column < spriteColumns; column++)
 		{
-			if (sprite[row][column] == '#')
+			int sourceColumn = column;
+			if (flipped)
+			{
+				sourceColumn = spriteColumns - 1 - column;
+			}
+			if (sprite[row][sourceColumn] == '#')
 			{
 				pixel.setPosition({ x + column * pixelSize, y + row * pixelSize });
 				window.draw(pixel);
@@ -78,15 +83,17 @@ void DrawSprite(sf::RenderWindow& window, sf::RectangleShape& pixel, const std::
 	}
 }
 
-void MovePlayer(float& playerX, float deltaTime)
+void MovePlayer(float& playerX, bool& facingLeft, float deltaTime)
 {
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
 	{
 		playerX -= playerSpeed * deltaTime;
+		facingLeft = true;
 	}
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
 	{
 		playerX += playerSpeed * deltaTime;
+		facingLeft = false;
 	}
 }
 
@@ -99,6 +106,7 @@ int main()
 
 	float playerX = 270.f;
 	float playerY = 300.f;
+	bool facingLeft = false;
 	float animationTimer = 0.f;
 	bool showStepFrame = false;
 
@@ -106,7 +114,7 @@ int main()
 	{
 		float deltaTime = clock.restart().asSeconds();
 		HandleEvents(window);
-		MovePlayer(playerX, deltaTime);
+		MovePlayer(playerX, facingLeft, deltaTime);
 
 		animationTimer += deltaTime;
 		if (animationTimer > frameTime)
@@ -118,11 +126,11 @@ int main()
 		window.clear(sf::Color::Black);
 		if (showStepFrame)
 		{
-			DrawSprite(window, pixel, playerSpriteStep, playerX, playerY);
+			DrawSprite(window, pixel, playerSpriteStep, playerX, playerY, facingLeft);
 		}
 		else
 		{
-			DrawSprite(window, pixel, playerSprite, playerX, playerY);
+			DrawSprite(window, pixel, playerSprite, playerX, playerY, facingLeft);
 		}
 		window.display();
 	}
