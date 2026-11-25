@@ -11,8 +11,6 @@ const unsigned int windowHeight = 600;
 const float pixelSize = 20.f;
 
 // ----- Block -----
-const float blockStartX = 270.f;
-const float blockStartY = 170.f;
 const int blockRows = 13;
 const int blockColumns = 13;
 
@@ -45,7 +43,7 @@ void HandleEvents(sf::RenderWindow& window)
 	}
 }
 
-void DrawBlock(sf::RenderWindow& window, sf::RectangleShape& pixel)
+void DrawBlock(sf::RenderWindow& window, sf::RectangleShape& pixel,float x, float y)
 {
 	for (int row = 0; row < blockRows; row++)
 	{
@@ -53,7 +51,7 @@ void DrawBlock(sf::RenderWindow& window, sf::RectangleShape& pixel)
 		{
 			if (sprite[row][column] == '#')
 			{
-				pixel.setPosition({ blockStartX + column * pixelSize, blockStartY + row * pixelSize });
+				pixel.setPosition({ x + column * pixelSize, y + row * pixelSize });
 				window.draw(pixel);
 			}
 		}
@@ -69,9 +67,9 @@ int main()
 	while (window.isOpen())
 	{
 		HandleEvents(window);
-
 		window.clear(sf::Color::Black);
-		DrawBlock(window, pixel);
+		DrawBlock(window, pixel, 270.f, 170.f);
+		DrawBlock(window, pixel, 20.f, 300.f);
 		window.display();
 	}
 }
