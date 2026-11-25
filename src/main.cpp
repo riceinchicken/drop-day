@@ -10,12 +10,11 @@ const unsigned int windowHeight = 600;
 // ----- Pixels -----
 const float pixelSize = 20.f;
 
-// ----- Block -----
-const int blockRows = 13;
-const int blockColumns = 13;
+// ----- Sprites -----
+const int spriteRows = 13;
+const int spriteColumns = 13;
+const std::string playerSprite[13] =
 
-// ----- Sprite -----
-const std::string sprite[13] =
 {
 	".....###.....",
 	"....#####....",
@@ -31,6 +30,22 @@ const std::string sprite[13] =
 	"....##.##....",
 	"...###.###...",
 };
+const std::string playerSpriteStep[13] =
+{
+	".....###.....",
+	"....#####....",
+	"....#.#.#....",
+	"....#####....",
+	".....###.....",
+	"...#########.",
+	"..#.#####..#.",
+	"..#.#####..#.",
+	"....#####.###",
+	"....##.##.#.#",
+	"...##..##.###",
+	"..##...##....",
+	".###...###...",
+};
 
 void HandleEvents(sf::RenderWindow& window)
 {
@@ -43,11 +58,11 @@ void HandleEvents(sf::RenderWindow& window)
 	}
 }
 
-void DrawBlock(sf::RenderWindow& window, sf::RectangleShape& pixel,float x, float y)
+void DrawSprite(sf::RenderWindow& window, sf::RectangleShape& pixel,const std::string sprite[], float x, float y)
 {
-	for (int row = 0; row < blockRows; row++)
+	for (int row = 0; row < spriteRows; row++)
 	{
-		for (int column = 0; column < blockColumns; column++)
+		for (int column = 0; column < spriteColumns; column++)
 		{
 			if (sprite[row][column] == '#')
 			{
@@ -68,8 +83,8 @@ int main()
 	{
 		HandleEvents(window);
 		window.clear(sf::Color::Black);
-		DrawBlock(window, pixel, 270.f, 170.f);
-		DrawBlock(window, pixel, 20.f, 300.f);
+		DrawSprite(window, pixel, playerSprite, 270.f, 170.f);
+		DrawSprite(window, pixel, playerSpriteStep, 20.f, 300.f);
 		window.display();
 	}
 }
