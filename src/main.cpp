@@ -14,7 +14,7 @@ const float frameTime = 0.25f;
 const float playerSpeed = 200.f;
 
 // ----- Pixels -----
-const float pixelSize = 20.f;
+const float pixelSize = 5.f;
 
 // ----- Sprites -----
 const int spriteRows = 13;
@@ -101,21 +101,28 @@ void DrawSprite(sf::RenderWindow& window, sf::RectangleShape& pixel, const std::
 
 void MovePlayer(float& playerX, bool& facingLeft, float deltaTime,bool& isWalking)
 {
-	if (isWalking)
-	{
+
 		isWalking = false;
-	}
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
 	{
 		playerX -= playerSpeed * deltaTime;
 		facingLeft = true;
 		isWalking = true;
 	}
+
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
 	{
 		playerX += playerSpeed * deltaTime;
 		facingLeft = false;
 		isWalking = true;
+	}
+	if (playerX < 0.f)
+	{
+		playerX = 0.f;
+	}
+	if (playerX > windowWidth -spriteColumns * pixelSize)
+	{
+		playerX = windowWidth - spriteColumns * pixelSize;
 	}
 }
 
@@ -127,7 +134,7 @@ int main()
 	sf::RectangleShape pixel({ pixelSize, pixelSize });
 
 	float playerX = 270.f;
-	float playerY = 300.f;
+	float playerY = windowHeight - spriteRows * pixelSize - 5.f;
 	bool facingLeft = false;
 	float animationTimer = 0.f;
 	bool isWalking = true;
