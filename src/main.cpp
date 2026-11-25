@@ -1,6 +1,8 @@
 #include <SFML/Graphics.hpp>
 #include <optional>
 #include <string>
+#include <cstdlib>
+#include <ctime>
 
 
 // ----- Window -----
@@ -152,18 +154,25 @@ void MovePlayer(float& playerX, bool& facingLeft, float deltaTime, bool& isWalki
 		playerX = windowWidth - spriteColumns * pixelSize;
 	}
 }
+void ResetFirefly(Firefly& firefly)
+{
+	firefly.y = 0.f;
+	int maxX = int(windowWidth - spriteColumns * pixelSize);
+	firefly.x = float(rand() % maxX);
+}
 void UpdateFirefly(Firefly& firefly, float deltaTime)
 {
 	firefly.y += firefly.speed * deltaTime;
 	if (firefly.y > windowHeight)
 	{
-		firefly.y = 0.f;
+		ResetFirefly(firefly);
 	}
 }
 
 
 int main()
 {
+	srand(unsigned(time(nullptr)));
 	sf::RenderWindow window(sf::VideoMode({ windowWidth, windowHeight }), "Catch Game");
 	window.setFramerateLimit(60);
 	sf::Clock clock;
@@ -176,8 +185,8 @@ int main()
 	bool isWalking = true;
 	bool showStepFrame = false;
 	Firefly firefly;
-	firefly.x = 400.f;
-	firefly.y = 0.f;
+	ResetFirefly(firefly);
+	
 	firefly.speed = fireflySpeed;
 	while (window.isOpen())
 	{
