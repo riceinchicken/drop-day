@@ -13,6 +13,16 @@ const float frameTime = 0.25f;
 // ----- Player -----
 const float playerSpeed = 200.f;
 
+// ----- Fireflies -----
+const float fireflySpeed = 120.f;
+
+struct Firefly
+{
+	float x;
+	float y;
+	float speed;
+};
+
 // ----- Pixels -----
 const float pixelSize = 5.f;
 
@@ -67,6 +77,22 @@ const std::string playerSideSpriteStep[13] =
 	"...##..##....",
 	"..##...###...",
 };
+const std::string fireflySprite[13] =
+{
+	".............",
+	".............",
+	".............",
+	".............",
+	"......#......",
+	".....###.....",
+	"....#####....",
+	".....###.....",
+	"......#......",
+	".............",
+	".............",
+	".............",
+	".............",
+};
 
 void HandleEvents(sf::RenderWindow& window)
 {
@@ -99,7 +125,8 @@ void DrawSprite(sf::RenderWindow& window, sf::RectangleShape& pixel, const std::
 	}
 }
 
-void MovePlayer(float& playerX, bool& facingLeft, float deltaTime,bool& isWalking)
+void MovePlayer(float& playerX, bool& facingLeft, float deltaTime, bool& isWalking) 
+
 {
 
 		isWalking = false;
@@ -125,6 +152,15 @@ void MovePlayer(float& playerX, bool& facingLeft, float deltaTime,bool& isWalkin
 		playerX = windowWidth - spriteColumns * pixelSize;
 	}
 }
+void UpdateFirefly(Firefly& firefly, float deltaTime)
+{
+	firefly.y += firefly.speed * deltaTime;
+	if (firefly.y > windowHeight)
+	{
+		firefly.y = 0.f;
+	}
+}
+
 
 int main()
 {
@@ -139,13 +175,16 @@ int main()
 	float animationTimer = 0.f;
 	bool isWalking = true;
 	bool showStepFrame = false;
-
+	Firefly firefly;
+	firefly.x = 400.f;
+	firefly.y = 0.f;
+	firefly.speed = fireflySpeed;
 	while (window.isOpen())
 	{
 		float deltaTime = clock.restart().asSeconds();
 		HandleEvents(window);
 		MovePlayer(playerX, facingLeft, deltaTime, isWalking);
-
+		UpdateFirefly(firefly, deltaTime);
 		animationTimer += deltaTime;
 		if (animationTimer > frameTime)
 		{
@@ -167,6 +206,7 @@ int main()
 		{
 			DrawSprite(window, pixel, playerSideSprite, playerX, playerY, facingLeft);
 		}
+		DrawSprite(window, pixel, fireflySprite, firefly.x, firefly.y, false);
 		window.display();
 	}
 }
