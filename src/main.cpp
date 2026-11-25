@@ -5,9 +5,8 @@ int main()
 {
     sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "Catch Game");
     window.setFramerateLimit(60);
-    const float pixelSize = 5.f;
+    const float pixelSize = 20.f;
     sf::RectangleShape pixel({ pixelSize , pixelSize });
-    pixel.setPosition({ 400.f,300.f });
     while (window.isOpen())
     {
         while (const std::optional event = window.pollEvent())
@@ -19,12 +18,14 @@ int main()
         }
 
         window.clear(sf::Color::Black);
-        for (int i = 0; i < 10; i++)
+        for (int row = 0; row < 5; row++)
         {
-            pixel.setPosition({ 400.f + i  * pixelSize, 300.f});
-            window.draw(pixel);
+            for (int column = 0; column < 10; column++)
+            {
+                pixel.setPosition({ 400.f + column * pixelSize,200.f + row * pixelSize });
+                window.draw(pixel);
+            }
         }
-        
         window.display();
     }
 }
