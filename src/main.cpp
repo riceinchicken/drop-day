@@ -19,7 +19,7 @@ const float pixelSize = 20.f;
 // ----- Sprites -----
 const int spriteRows = 13;
 const int spriteColumns = 13;
-const std::string playerSprite[13] =
+const std::string playerFrontSprite[13] =
 {
 	".....###.....",
 	"....#####....",
@@ -35,21 +35,37 @@ const std::string playerSprite[13] =
 	"....##.##....",
 	"...###.###...",
 };
-const std::string playerSpriteStep[13] =
+const std::string playerSideSprite[13] =
 {
-	".....###.....",
+	"....####.....",
+	"...######....",
+	"...####.##...",
+	"...########..",
 	"....#####....",
-	"....#.#.#....",
-	"....#####....",
+	"....####.....",
+	"....########.",
+	"....####...#.",
+	"....####..###",
+	"....####..#.#",
+	".....##...###",
+	".....##......",
 	".....###.....",
-	"...#########.",
-	"..#.#####..#.",
-	"..#.#####..#.",
-	"....#####.###",
-	"....##.##.#.#",
-	"...##..##.###",
-	"..##...##....",
-	".###...###...",
+};
+const std::string playerSideSpriteStep[13] =
+{
+	"....####.....",
+	"...######....",
+	"...####.##...",
+	"...########..",
+	"....#####....",
+	"....####.....",
+	"....########.",
+	"....####...#.",
+	"....####..###",
+	"....####..#.#",
+	"....####..###",
+	"...##..##....",
+	"..##...###...",
 };
 
 void HandleEvents(sf::RenderWindow& window)
@@ -83,17 +99,23 @@ void DrawSprite(sf::RenderWindow& window, sf::RectangleShape& pixel, const std::
 	}
 }
 
-void MovePlayer(float& playerX, bool& facingLeft, float deltaTime)
+void MovePlayer(float& playerX, bool& facingLeft, float deltaTime,bool& isWalking)
 {
+	if (isWalking)
+	{
+		isWalking = false;
+	}
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
 	{
 		playerX -= playerSpeed * deltaTime;
 		facingLeft = true;
+		isWalking = true;
 	}
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
 	{
 		playerX += playerSpeed * deltaTime;
 		facingLeft = false;
+		isWalking = true;
 	}
 }
 
@@ -108,13 +130,14 @@ int main()
 	float playerY = 300.f;
 	bool facingLeft = false;
 	float animationTimer = 0.f;
+	bool isWalking = true;
 	bool showStepFrame = false;
 
 	while (window.isOpen())
 	{
 		float deltaTime = clock.restart().asSeconds();
 		HandleEvents(window);
-		MovePlayer(playerX, facingLeft, deltaTime);
+		MovePlayer(playerX, facingLeft, deltaTime, isWalking);
 
 		animationTimer += deltaTime;
 		if (animationTimer > frameTime)
@@ -124,13 +147,18 @@ int main()
 		}
 
 		window.clear(sf::Color::Black);
-		if (showStepFrame)
+
+		if (!isWalking)
 		{
-			DrawSprite(window, pixel, playerSpriteStep, playerX, playerY, facingLeft);
+			DrawSprite(window, pixel, playerFrontSprite, playerX, playerY, facingLeft);
+		}
+		else if (showStepFrame)
+		{
+			DrawSprite(window, pixel, playerSideSpriteStep, playerX, playerY, facingLeft);
 		}
 		else
 		{
-			DrawSprite(window, pixel, playerSprite, playerX, playerY, facingLeft);
+			DrawSprite(window, pixel, playerSideSprite, playerX, playerY, facingLeft);
 		}
 		window.display();
 	}
