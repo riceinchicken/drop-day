@@ -3,7 +3,8 @@
 #include <string>
 #include <cstdlib>
 #include <ctime>
-
+#include <cmath>
+#include <iostream>
 
 // ----- Window -----
 const unsigned int windowWidth = 800;
@@ -17,6 +18,7 @@ const float playerSpeed = 200.f;
 
 // ----- Fireflies -----
 const float fireflySpeed = 120.f;
+const float catchDistance = 30.f;
 
 struct Firefly
 {
@@ -168,6 +170,20 @@ void UpdateFirefly(Firefly& firefly, float deltaTime)
 		ResetFirefly(firefly);
 	}
 }
+void CheckCatch(Firefly& firefly, float playerX, float playerY, int& score)
+{
+	float dx = firefly.x - playerX;
+	float dy = firefly.y - playerY;
+	float distance = std::sqrt(dx * dx + dy * dy);
+	if (distance < catchDistance)
+	{
+		score += 1;
+		std::cout << "Score: " << score << "\n";
+		ResetFirefly(firefly);
+	}
+	
+
+}
 
 
 int main()
@@ -184,6 +200,7 @@ int main()
 	float animationTimer = 0.f;
 	bool isWalking = true;
 	bool showStepFrame = false;
+	int score = 0;
 	Firefly firefly;
 	ResetFirefly(firefly);
 	
@@ -194,6 +211,7 @@ int main()
 		HandleEvents(window);
 		MovePlayer(playerX, facingLeft, deltaTime, isWalking);
 		UpdateFirefly(firefly, deltaTime);
+		CheckCatch(firefly, playerX, playerY, score);
 		animationTimer += deltaTime;
 		if (animationTimer > frameTime)
 		{
