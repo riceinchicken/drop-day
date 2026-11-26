@@ -19,6 +19,9 @@ const float playerSpeed = 200.f;
 
 // ----- Light -----
 const float lightRadius = 150.f;
+const float lightBlockSize = 20.f;
+const int lightColumns = 40;
+const int lightRows = 30;
 // ----- Fireflies -----
 const float fireflySpeed = 120.f;
 const float catchDistance = 30.f;
@@ -193,6 +196,30 @@ void CheckCatch(Firefly& firefly, float playerX, float playerY, int& score)
 	
 
 }
+void DrawLight(sf::RenderWindow& window, sf::RectangleShape& lightBlock, float playerX, float playerY)
+{
+	for (int row = 0; row < lightRows; row++)
+	{
+		for (int column = 0; column < lightColumns; column++)
+		{
+			float blockX = column * lightBlockSize;
+			float blockY = row * lightBlockSize;
+			float dx = blockX - playerX;
+			float dy = blockY - playerY;
+
+			float distance = std::sqrt(dx * dx + dy * dy);
+			if (distance < lightRadius) 
+			{
+				
+				lightBlock.setPosition({ blockX , blockY });
+				window.draw(lightBlock);
+			}
+		}
+	}
+}
+
+	
+
 
 
 int main()
@@ -202,6 +229,8 @@ int main()
 	window.setFramerateLimit(60);
 	sf::Clock clock;
 	sf::RectangleShape pixel({ pixelSize, pixelSize });
+	sf::RectangleShape lightBlock({ lightBlockSize , lightBlockSize });
+	lightBlock.setFillColor(sf::Color(60, 50, 20));
 
 	float playerX = 270.f;
 	float playerY = windowHeight - spriteRows * pixelSize - 5.f;
@@ -242,6 +271,7 @@ int main()
 		}
 
 		window.clear(sf::Color::Black);
+		DrawLight(window, lightBlock, playerX, playerY);
 
 		if (!isWalking)
 		{
@@ -257,7 +287,7 @@ int main()
 		}
 		for (int i = 0; i < fireflyCount; i++)
 		{
-			float distance = DistanceToPlayer(fireflies[i] , fireflies[i].x , fireflies[i].y);
+			float distance = DistanceToPlayer(fireflies[i], playerX, playerY);
 			if (distance < lightRadius)
 			{
 				DrawSprite(window, pixel, fireflySprite, fireflies[i].x, fireflies[i].y, false);
