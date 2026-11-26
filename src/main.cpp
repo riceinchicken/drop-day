@@ -26,6 +26,7 @@ const int lightRows = 30;
 const float lightShrinkSpeed = 7.f;
 const float lightGainPerCatch = 25.f;
 const float lightMaxRadius = 220.f;
+const float lightLossPerCursed = 40.f;
 
 // ----- Fireflies -----
 const float fireflySpeed = 120.f;
@@ -204,9 +205,17 @@ void CheckCatch(Firefly& firefly, float playerX, float playerY, int& score, floa
 	float distance = DistanceToPlayer(firefly, playerX, playerY);
 	if (distance < catchDistance)
 	{
-		score += 1;
-		lightRadius += lightGainPerCatch;
-		std::cout << "Score: " << score << "\n";
+		if (firefly.cursed)
+		{
+			lightRadius -= lightLossPerCursed;
+			std::cout << "Cursed!" "\n";
+		}
+		else
+		{
+			score += 1;
+			lightRadius += lightGainPerCatch;
+			std::cout << "Score: " << score << "\n";
+		}
 		ResetFirefly(firefly);
 	}
 }
