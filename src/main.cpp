@@ -245,14 +245,17 @@ void CheckCatch(Firefly& firefly, float playerX, float playerY, int& score, floa
 
 void DrawLight(sf::RenderWindow& window, sf::RectangleShape& lightBlock, float playerX, float playerY, float lightRadius)
 {
+	float centerX = playerX + spriteColumns * pixelSize / 2.f;
+	float centerY = playerY + spriteRows * pixelSize / 2.f;
+
 	for (int row = 0; row < lightRows; row++)
 	{
 		for (int column = 0; column < lightColumns; column++)
 		{
 			float blockX = column * lightBlockSize;
 			float blockY = row * lightBlockSize;
-			float dx = blockX - playerX;
-			float dy = blockY - playerY;
+			float dx = blockX + lightBlockSize / 2.f - centerX;
+			float dy = blockY + lightBlockSize / 2.f - centerY;
 
 			float distance = std::sqrt(dx * dx + dy * dy);
 			if (distance < lightRadius)
