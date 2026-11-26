@@ -18,10 +18,13 @@ const float frameTime = 0.25f;
 const float playerSpeed = 200.f;
 
 // ----- Light -----
-const float lightRadius = 150.f;
+const float lightStartRadius = 150.f;
 const float lightBlockSize = 20.f;
 const int lightColumns = 40;
 const int lightRows = 30;
+const float lightShrinkSpeed = 6.f;
+const float lightGainPerCatch = 25.f;
+const float lightMaxRadius = 220.f;
 // ----- Fireflies -----
 const float fireflySpeed = 120.f;
 const float catchDistance = 30.f;
@@ -184,19 +187,20 @@ float DistanceToPlayer(Firefly& firefly, float playerX, float playerY)
 	return std::sqrt(dx * dx + dy * dy);
 
 }
-void CheckCatch(Firefly& firefly, float playerX, float playerY, int& score)
+void CheckCatch(Firefly& firefly, float playerX, float playerY, int& score, float& lightRadius)
 {
 	float distance = DistanceToPlayer(firefly,playerX,playerY);
 	if (distance < catchDistance)
 	{
 		score += 1;
+		lightRadius += lightGainPerCatch;
 		std::cout << "Score: " << score << "\n";
 		ResetFirefly(firefly);
 	}
 	
 
 }
-void DrawLight(sf::RenderWindow& window, sf::RectangleShape& lightBlock, float playerX, float playerY)
+void DrawLight(sf::RenderWindow& window, sf::RectangleShape& lightBlock, float playerX, float playerY, float lightRadius)
 {
 	for (int row = 0; row < lightRows; row++)
 	{
@@ -219,7 +223,18 @@ void DrawLight(sf::RenderWindow& window, sf::RectangleShape& lightBlock, float p
 }
 
 	
-
+void UpdateLight(float& lightRadius, float deltaTime)
+{
+	lightRadius -= lightShrinkSpeed * deltaTime;
+	if (lightRadius < 0.f)
+	{
+		lightRadius = 0.f;
+	}
+	if (lightRadius > lightMaxRadius)
+	{
+		lightRadius = lightMaxRadius;
+	}
+}
 
 
 int main()
@@ -239,6 +254,7 @@ int main()
 	bool isWalking = true;
 	bool showStepFrame = false;
 	int score = 0;
+	float lightRadius = lightStartRadius;
 
 	std::vector<Firefly> fireflies;
 	for (int i = 0; i < fireflyCount; i++)
@@ -259,7 +275,7 @@ int main()
 		for (int i = 0; i < fireflyCount; i++)
 		{
 			UpdateFirefly(fireflies[i], deltaTime);
-			CheckCatch(fireflies[i], playerX, playerY, score);
+			CheckCatch(fireflies[i], playerX, playerY, score, lightRadius );
 			
 		}
 
@@ -269,9 +285,9 @@ int main()
 			animationTimer = 0.f;
 			showStepFrame = !showStepFrame;
 		}
-
+		UpdateLight(lightRadius,deltaTime);
 		window.clear(sf::Color::Black);
-		DrawLight(window, lightBlock, playerX, playerY);
+		DrawLight(window, lightBlock, playerX, playerY, lightRadius);
 
 		if (!isWalking)
 		{
