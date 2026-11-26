@@ -22,9 +22,10 @@ const float lightStartRadius = 150.f;
 const float lightBlockSize = 20.f;
 const int lightColumns = 40;
 const int lightRows = 30;
-const float lightShrinkSpeed = 6.f;
+const float lightShrinkSpeed = 7.f;
 const float lightGainPerCatch = 25.f;
 const float lightMaxRadius = 220.f;
+
 // ----- Fireflies -----
 const float fireflySpeed = 120.f;
 const float catchDistance = 30.f;
@@ -139,11 +140,9 @@ void DrawSprite(sf::RenderWindow& window, sf::RectangleShape& pixel, const std::
 	}
 }
 
-void MovePlayer(float& playerX, bool& facingLeft, float deltaTime, bool& isWalking) 
-
+void MovePlayer(float& playerX, bool& facingLeft, float deltaTime, bool& isWalking)
 {
-
-		isWalking = false;
+	isWalking = false;
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
 	{
 		playerX -= playerSpeed * deltaTime;
@@ -166,12 +165,14 @@ void MovePlayer(float& playerX, bool& facingLeft, float deltaTime, bool& isWalki
 		playerX = windowWidth - spriteColumns * pixelSize;
 	}
 }
+
 void ResetFirefly(Firefly& firefly)
 {
 	firefly.y = 0.f;
 	int maxX = int(windowWidth - spriteColumns * pixelSize);
 	firefly.x = float(rand() % maxX);
 }
+
 void UpdateFirefly(Firefly& firefly, float deltaTime)
 {
 	firefly.y += firefly.speed * deltaTime;
@@ -180,16 +181,17 @@ void UpdateFirefly(Firefly& firefly, float deltaTime)
 		ResetFirefly(firefly);
 	}
 }
+
 float DistanceToPlayer(Firefly& firefly, float playerX, float playerY)
 {
 	float dx = firefly.x - playerX;
 	float dy = firefly.y - playerY;
 	return std::sqrt(dx * dx + dy * dy);
-
 }
+
 void CheckCatch(Firefly& firefly, float playerX, float playerY, int& score, float& lightRadius)
 {
-	float distance = DistanceToPlayer(firefly,playerX,playerY);
+	float distance = DistanceToPlayer(firefly, playerX, playerY);
 	if (distance < catchDistance)
 	{
 		score += 1;
@@ -197,9 +199,8 @@ void CheckCatch(Firefly& firefly, float playerX, float playerY, int& score, floa
 		std::cout << "Score: " << score << "\n";
 		ResetFirefly(firefly);
 	}
-	
-
 }
+
 void DrawLight(sf::RenderWindow& window, sf::RectangleShape& lightBlock, float playerX, float playerY, float lightRadius)
 {
 	for (int row = 0; row < lightRows; row++)
@@ -212,17 +213,15 @@ void DrawLight(sf::RenderWindow& window, sf::RectangleShape& lightBlock, float p
 			float dy = blockY - playerY;
 
 			float distance = std::sqrt(dx * dx + dy * dy);
-			if (distance < lightRadius) 
+			if (distance < lightRadius)
 			{
-				
-				lightBlock.setPosition({ blockX , blockY });
+				lightBlock.setPosition({ blockX, blockY });
 				window.draw(lightBlock);
 			}
 		}
 	}
 }
 
-	
 void UpdateLight(float& lightRadius, float deltaTime)
 {
 	lightRadius -= lightShrinkSpeed * deltaTime;
@@ -235,7 +234,6 @@ void UpdateLight(float& lightRadius, float deltaTime)
 		lightRadius = lightMaxRadius;
 	}
 }
-
 
 int main()
 {
@@ -255,6 +253,7 @@ int main()
 	bool showStepFrame = false;
 	int score = 0;
 	float lightRadius = lightStartRadius;
+	bool gameOver = false;
 
 	std::vector<Firefly> fireflies;
 	for (int i = 0; i < fireflyCount; i++)
@@ -268,15 +267,23 @@ int main()
 
 	while (window.isOpen())
 	{
-		
 		float deltaTime = clock.restart().asSeconds();
 		HandleEvents(window);
-		MovePlayer(playerX, facingLeft, deltaTime, isWalking);
-		for (int i = 0; i < fireflyCount; i++)
+
+		if (!gameOver)
 		{
-			UpdateFirefly(fireflies[i], deltaTime);
-			CheckCatch(fireflies[i], playerX, playerY, score, lightRadius );
-			
+			MovePlayer(playerX, facingLeft, deltaTime, isWalking);
+			for (int i = 0; i < fireflyCount; i++)
+			{
+				UpdateFirefly(fireflies[i], deltaTime);
+				CheckCatch(fireflies[i], playerX, playerY, score, lightRadius);
+			}
+			UpdateLight(lightRadius, deltaTime);
+			if (lightRadius <= 0.f)
+			{
+				gameOver = true;
+				std::cout << "Game over! Score: " << score << "\n";
+			}
 		}
 
 		animationTimer += deltaTime;
@@ -285,7 +292,7 @@ int main()
 			animationTimer = 0.f;
 			showStepFrame = !showStepFrame;
 		}
-		UpdateLight(lightRadius,deltaTime);
+
 		window.clear(sf::Color::Black);
 		DrawLight(window, lightBlock, playerX, playerY, lightRadius);
 
