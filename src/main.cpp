@@ -17,6 +17,8 @@ const float frameTime = 0.25f;
 // ----- Player -----
 const float playerSpeed = 200.f;
 
+// ----- Light -----
+const float lightRadius = 150.f;
 // ----- Fireflies -----
 const float fireflySpeed = 120.f;
 const float catchDistance = 30.f;
@@ -216,6 +218,7 @@ int main()
 
 	while (window.isOpen())
 	{
+		
 		float deltaTime = clock.restart().asSeconds();
 		HandleEvents(window);
 		MovePlayer(playerX, facingLeft, deltaTime, isWalking);
@@ -223,6 +226,7 @@ int main()
 		{
 			UpdateFirefly(fireflies[i], deltaTime);
 			CheckCatch(fireflies[i], playerX, playerY, score);
+			
 		}
 
 		animationTimer += deltaTime;
@@ -248,7 +252,13 @@ int main()
 		}
 		for (int i = 0; i < fireflyCount; i++)
 		{
-			DrawSprite(window, pixel, fireflySprite, fireflies[i].x, fireflies[i].y, false);
+			float dx = fireflies[i].x - playerX;
+			float dy = fireflies[i].y - playerY;
+			float distance = std::sqrt(dx * dx + dy * dy);
+			if (distance < lightRadius)
+			{
+				DrawSprite(window, pixel, fireflySprite, fireflies[i].x, fireflies[i].y, false);
+			}
 		}
 		window.display();
 	}
