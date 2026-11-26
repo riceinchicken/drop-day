@@ -48,6 +48,10 @@ const sf::Color fireflyColor(255, 220, 100);
 const sf::Color lightColor(60, 50, 20);
 const sf::Color cursedColor(200, 30, 30);
 
+// ----- Score -----
+const float scoreMargin = 10.f;
+const float scoreSpacing = 10.f;
+
 // ----- Pixels -----
 const float pixelSize = 5.f;
 
@@ -266,6 +270,16 @@ void ResetGame(float& playerX, int& score, float& lightRadius, bool& gameOver, s
 	}
 }
 
+void DrawScore(sf::RenderWindow& window, sf::RectangleShape& pixel, int score)
+{
+	pixel.setFillColor(fireflyColor);
+	for (int i = 0; i < score; i++)
+	{
+		pixel.setPosition({ scoreMargin + i * scoreSpacing, scoreMargin });
+		window.draw(pixel);
+	}
+}
+
 int main()
 {
 	srand(unsigned(time(nullptr)));
@@ -332,6 +346,7 @@ int main()
 
 		window.clear(sf::Color::Black);
 		DrawLight(window, lightBlock, playerX, playerY, lightRadius);
+
 		pixel.setFillColor(playerColor);
 		if (!isWalking)
 		{
@@ -345,6 +360,7 @@ int main()
 		{
 			DrawSprite(window, pixel, playerSideSprite, playerX, playerY, facingLeft);
 		}
+
 		for (int i = 0; i < fireflyCount; i++)
 		{
 			float distance = DistanceToPlayer(fireflies[i], playerX, playerY);
@@ -354,14 +370,15 @@ int main()
 				{
 					pixel.setFillColor(cursedColor);
 				}
-				else 
+				else
 				{
 					pixel.setFillColor(fireflyColor);
 				}
-
 				DrawSprite(window, pixel, fireflySprite, fireflies[i].x, fireflies[i].y, false);
 			}
 		}
+
+		DrawScore(window, pixel, score);
 		window.display();
 	}
 }
