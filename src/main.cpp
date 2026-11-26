@@ -34,6 +34,7 @@ const float fireflySpeed = 120.f;
 const float catchDistance = 30.f;
 const int fireflyCount = 5;
 const int cursedChance = 4;
+const int fireflySpeedRange = 100;
 
 struct Firefly
 {
@@ -203,6 +204,7 @@ void ResetFirefly(Firefly& firefly)
 	int maxX = int(windowWidth - spriteColumns * pixelSize);
 	firefly.x = float(rand() % maxX);
 	firefly.cursed = rand() % cursedChance == 0;
+	firefly.speed = fireflySpeed + float(rand() % fireflySpeedRange);
 }
 
 void UpdateFirefly(Firefly& firefly, float deltaTime)
@@ -324,7 +326,6 @@ int main()
 		Firefly newFirefly;
 		ResetFirefly(newFirefly);
 		newFirefly.y = -float(rand() % windowHeight);
-		newFirefly.speed = fireflySpeed;
 		fireflies.push_back(newFirefly);
 	}
 
@@ -351,7 +352,7 @@ int main()
 			}
 		}
 
-		if (gameOver && showStepFrame)
+		if (gameOver && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::R))
 		{
 			ResetGame(playerX, score, lightRadius, gameOver, fireflies);
 		}
