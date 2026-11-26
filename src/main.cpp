@@ -16,6 +16,7 @@ const float frameTime = 0.25f;
 
 // ----- Player -----
 const float playerSpeed = 200.f;
+const float playerStartX = 270.f;
 
 // ----- Light -----
 const float lightStartRadius = 150.f;
@@ -235,6 +236,18 @@ void UpdateLight(float& lightRadius, float deltaTime)
 	}
 }
 
+void ResetGame(float& playerX, int& score, float& lightRadius, bool& gameOver, std::vector<Firefly>& fireflies)
+{
+	playerX = playerStartX;
+	score = 0;
+	lightRadius = lightStartRadius;
+	gameOver = false;
+	for (int i = 0; i < fireflyCount; i++)
+	{
+		ResetFirefly(fireflies[i]);
+	}
+}
+
 int main()
 {
 	srand(unsigned(time(nullptr)));
@@ -245,7 +258,7 @@ int main()
 	sf::RectangleShape lightBlock({ lightBlockSize , lightBlockSize });
 	lightBlock.setFillColor(sf::Color(60, 50, 20));
 
-	float playerX = 270.f;
+	float playerX = playerStartX;
 	float playerY = windowHeight - spriteRows * pixelSize - 5.f;
 	bool facingLeft = false;
 	float animationTimer = 0.f;
@@ -283,7 +296,13 @@ int main()
 			{
 				gameOver = true;
 				std::cout << "Game over! Score: " << score << "\n";
+				std::cout << "Press R to restart" "\n";
 			}
+		}
+
+		if (gameOver && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::R))
+		{
+			ResetGame(playerX, score, lightRadius, gameOver, fireflies);
 		}
 
 		animationTimer += deltaTime;
