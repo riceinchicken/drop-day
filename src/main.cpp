@@ -174,11 +174,16 @@ void UpdateFirefly(Firefly& firefly, float deltaTime)
 		ResetFirefly(firefly);
 	}
 }
-void CheckCatch(Firefly& firefly, float playerX, float playerY, int& score)
+float DistanceToPlayer(Firefly& firefly, float playerX, float playerY)
 {
 	float dx = firefly.x - playerX;
 	float dy = firefly.y - playerY;
-	float distance = std::sqrt(dx * dx + dy * dy);
+	return std::sqrt(dx * dx + dy * dy);
+
+}
+void CheckCatch(Firefly& firefly, float playerX, float playerY, int& score)
+{
+	float distance = DistanceToPlayer(firefly,playerX,playerY);
 	if (distance < catchDistance)
 	{
 		score += 1;
@@ -252,9 +257,7 @@ int main()
 		}
 		for (int i = 0; i < fireflyCount; i++)
 		{
-			float dx = fireflies[i].x - playerX;
-			float dy = fireflies[i].y - playerY;
-			float distance = std::sqrt(dx * dx + dy * dy);
+			float distance = DistanceToPlayer(fireflies[i] , fireflies[i].x , fireflies[i].y);
 			if (distance < lightRadius)
 			{
 				DrawSprite(window, pixel, fireflySprite, fireflies[i].x, fireflies[i].y, false);
