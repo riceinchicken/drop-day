@@ -39,6 +39,11 @@ struct Firefly
 	float speed;
 };
 
+// ----- Colours -----
+const sf::Color playerColor(255, 255, 255);
+const sf::Color fireflyColor(255, 220, 100);
+const sf::Color lightColor(60, 50, 20);
+
 // ----- Pixels -----
 const float pixelSize = 5.f;
 
@@ -256,7 +261,7 @@ int main()
 	sf::Clock clock;
 	sf::RectangleShape pixel({ pixelSize, pixelSize });
 	sf::RectangleShape lightBlock({ lightBlockSize , lightBlockSize });
-	lightBlock.setFillColor(sf::Color(60, 50, 20));
+	lightBlock.setFillColor(lightColor);
 
 	float playerX = playerStartX;
 	float playerY = windowHeight - spriteRows * pixelSize - 5.f;
@@ -314,7 +319,7 @@ int main()
 
 		window.clear(sf::Color::Black);
 		DrawLight(window, lightBlock, playerX, playerY, lightRadius);
-
+		pixel.setFillColor(playerColor);
 		if (!isWalking)
 		{
 			DrawSprite(window, pixel, playerFrontSprite, playerX, playerY, facingLeft);
@@ -327,6 +332,7 @@ int main()
 		{
 			DrawSprite(window, pixel, playerSideSprite, playerX, playerY, facingLeft);
 		}
+		pixel.setFillColor(fireflyColor);
 		for (int i = 0; i < fireflyCount; i++)
 		{
 			float distance = DistanceToPlayer(fireflies[i], playerX, playerY);
