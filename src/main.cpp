@@ -27,6 +27,7 @@ const float lightShrinkSpeed = 7.f;
 const float lightGainPerCatch = 25.f;
 const float lightMaxRadius = 220.f;
 const float lightLossPerCursed = 40.f;
+const float lightShrinkPerPoint = 0.5f;
 
 // ----- Fireflies -----
 const float fireflySpeed = 120.f;
@@ -174,7 +175,7 @@ void MovePlayer(float& playerX, bool& facingLeft, float deltaTime, bool& isWalki
 	{
 		playerX = 0.f;
 	}
-	if (playerX > windowWidth -spriteColumns * pixelSize)
+	if (playerX > windowWidth - spriteColumns * pixelSize)
 	{
 		playerX = windowWidth - spriteColumns * pixelSize;
 	}
@@ -245,9 +246,10 @@ void DrawLight(sf::RenderWindow& window, sf::RectangleShape& lightBlock, float p
 	}
 }
 
-void UpdateLight(float& lightRadius, float deltaTime)
+void UpdateLight(float& lightRadius, float deltaTime, int score)
 {
-	lightRadius -= lightShrinkSpeed * deltaTime;
+	float shrinkSpeed = lightShrinkSpeed + score * lightShrinkPerPoint;
+	lightRadius -= shrinkSpeed * deltaTime;
 	if (lightRadius < 0.f)
 	{
 		lightRadius = 0.f;
@@ -323,7 +325,7 @@ int main()
 				UpdateFirefly(fireflies[i], deltaTime);
 				CheckCatch(fireflies[i], playerX, playerY, score, lightRadius);
 			}
-			UpdateLight(lightRadius, deltaTime);
+			UpdateLight(lightRadius, deltaTime, score);
 			if (lightRadius <= 0.f)
 			{
 				gameOver = true;
