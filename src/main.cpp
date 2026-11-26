@@ -123,6 +123,22 @@ const std::string fireflySprite[13] =
 	".............",
 	".............",
 };
+const std::string restartSprite[13] =
+{
+	".............",
+	"..#######....",
+	"..########...",
+	"..##....###..",
+	"..##.....##..",
+	"..##....###..",
+	"..########...",
+	"..#######....",
+	"..##..###....",
+	"..##...###...",
+	"..##....###..",
+	"..##.....##..",
+	".............",
+};
 
 void HandleEvents(sf::RenderWindow& window)
 {
@@ -329,12 +345,13 @@ int main()
 			if (lightRadius <= 0.f)
 			{
 				gameOver = true;
+				isWalking = false;
 				std::cout << "Game over! Score: " << score << "\n";
 				std::cout << "Press R to restart" "\n";
 			}
 		}
 
-		if (gameOver && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::R))
+		if (gameOver && showStepFrame)
 		{
 			ResetGame(playerX, score, lightRadius, gameOver, fireflies);
 		}
@@ -378,6 +395,14 @@ int main()
 				}
 				DrawSprite(window, pixel, fireflySprite, fireflies[i].x, fireflies[i].y, false);
 			}
+		}
+
+		float restartX = windowWidth / 2.f - spriteColumns * pixelSize / 2.f;
+		float restartY = windowHeight / 2.f - spriteRows * pixelSize / 2.f;
+		if (gameOver && showStepFrame)
+		{
+			pixel.setFillColor(playerColor);
+			DrawSprite(window, pixel, restartSprite, restartX, restartY, false);
 		}
 
 		DrawScore(window, pixel, score);
