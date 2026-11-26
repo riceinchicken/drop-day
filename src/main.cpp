@@ -31,18 +31,21 @@ const float lightMaxRadius = 220.f;
 const float fireflySpeed = 120.f;
 const float catchDistance = 30.f;
 const int fireflyCount = 5;
+const int cursedChance = 4;
 
 struct Firefly
 {
 	float x;
 	float y;
 	float speed;
+	bool cursed;
 };
 
 // ----- Colours -----
 const sf::Color playerColor(255, 255, 255);
 const sf::Color fireflyColor(255, 220, 100);
 const sf::Color lightColor(60, 50, 20);
+const sf::Color cursedColor(200, 30, 30);
 
 // ----- Pixels -----
 const float pixelSize = 5.f;
@@ -177,6 +180,7 @@ void ResetFirefly(Firefly& firefly)
 	firefly.y = 0.f;
 	int maxX = int(windowWidth - spriteColumns * pixelSize);
 	firefly.x = float(rand() % maxX);
+	firefly.cursed = rand() % cursedChance == 0;
 }
 
 void UpdateFirefly(Firefly& firefly, float deltaTime)
@@ -332,12 +336,20 @@ int main()
 		{
 			DrawSprite(window, pixel, playerSideSprite, playerX, playerY, facingLeft);
 		}
-		pixel.setFillColor(fireflyColor);
 		for (int i = 0; i < fireflyCount; i++)
 		{
 			float distance = DistanceToPlayer(fireflies[i], playerX, playerY);
 			if (distance < lightRadius)
 			{
+				if (fireflies[i].cursed)
+				{
+					pixel.setFillColor(cursedColor);
+				}
+				else 
+				{
+					pixel.setFillColor(fireflyColor);
+				}
+
 				DrawSprite(window, pixel, fireflySprite, fireflies[i].x, fireflies[i].y, false);
 			}
 		}
