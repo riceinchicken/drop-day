@@ -7,9 +7,8 @@ const int WINDOW_HEIGHT = 720;
 const int TARGET_FPS = 60;
 
 // ----- Camera -----
-const Vector3 CAMERA_POSITION = { 0.0f, 10.0f, 12.0f };
-const Vector3 CAMERA_TARGET = { 0.0f, 0.0f, 0.0f };
-const float CAMERA_FOV = 45.0f;
+const Vector3 CAMERA_OFFSET = { 0.0f, 10.0f, 9.0f };
+const float CAMERA_FOV = 35.0f;
 
 // ----- Floor -----
 const float FLOOR_SIZE = 20.0f;
@@ -101,14 +100,18 @@ void CheckCatch(Vector3& box, Vector3 player, int& score)
     }
 }
 
+void FollowPlayer(Camera3D& camera, Vector3 player)
+{
+    camera.target = player;
+    camera.position = Vector3Add(CAMERA_OFFSET, player);
+}
+
 int main()
 {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Drop Day");
     SetTargetFPS(TARGET_FPS);
 
     Camera3D camera = {};
-    camera.position = CAMERA_POSITION;
-    camera.target = CAMERA_TARGET;
     camera.up = { 0.0f, 1.0f, 0.0f };
     camera.fovy = CAMERA_FOV;
     camera.projection = CAMERA_PERSPECTIVE;
@@ -124,6 +127,7 @@ int main()
         MovePlayer(playerPosition, deltaTime);
         UpdateBox(boxPosition, deltaTime);
         CheckCatch(boxPosition, playerPosition, score);
+        FollowPlayer(camera, playerPosition);
 
         BeginDrawing();
         ClearBackground(BLACK);
