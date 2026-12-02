@@ -1,4 +1,5 @@
 #include "raylib.h"
+#include "raymath.h"
 
 // ----- Window -----
 const int WINDOW_WIDTH = 1280;
@@ -23,6 +24,11 @@ const float BOX_SIZE = 0.8f;
 const float BOX_START_HEIGHT = 12.0f;
 const float BOX_FALL_SPEED = 5.0f;
 const int BOX_RANGE = 8;
+const float SHADOW_RADIUS = 0.5f;
+const float SHADOW_HEIGHT = 0.02f;
+
+// ----- Catch -----
+const float CATCH_DISTANCE = 1.0f;
 
 void MovePlayer(Vector3& position, float deltaTime)
 {
@@ -84,6 +90,17 @@ void UpdateBox(Vector3& position, float deltaTime)
     }
 }
 
+void CheckCatch(Vector3& box, Vector3 player, int& score)
+{
+    float distance = Vector3Distance(box, player);
+
+    if (distance < CATCH_DISTANCE)
+    {
+        ResetBox(box);
+        score += 1;
+    }
+}
+
 int main()
 {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Drop Day");
@@ -97,22 +114,26 @@ int main()
     camera.projection = CAMERA_PERSPECTIVE;
 
     // ----- State -----
-    Vector3 playerPosition = { 0.0f, PLAYER_SIZE / 2, 0.0f };
     Vector3 boxPosition = { 0.0f, BOX_START_HEIGHT, 0.0f };
+    Vector3 playerPosition = { 0.0f, PLAYER_SIZE / 2, 0.0f };
+    int score = 0;
 
     while (!WindowShouldClose())
     {
         float deltaTime = GetFrameTime();
         MovePlayer(playerPosition, deltaTime);
         UpdateBox(boxPosition, deltaTime);
+        CheckCatch(boxPosition, playerPosition, score);
 
         BeginDrawing();
         ClearBackground(BLACK);
         BeginMode3D(camera);
         DrawPlane({ 0.0f, 0.0f, 0.0f }, { FLOOR_SIZE, FLOOR_SIZE }, DARKGRAY);
+        DrawCylinder({ boxPosition.x, 0.0f, boxPosition.z }, SHADOW_RADIUS, SHADOW_RADIUS, SHADOW_HEIGHT, 16, BLACK);
         DrawCube(playerPosition, PLAYER_SIZE, PLAYER_SIZE, PLAYER_SIZE, PURPLE);
         DrawCube(boxPosition, BOX_SIZE, BOX_SIZE, BOX_SIZE, GOLD);
         EndMode3D();
+        DrawText(TextFormat("Score: %i", score), 20, 20, 40, WHITE);
         EndDrawing();
     }
 
