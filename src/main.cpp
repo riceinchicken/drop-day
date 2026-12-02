@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include "raymath.h"
+#include "rlgl.h"
 
 // ----- Window -----
 const int WINDOW_WIDTH = 1280;
@@ -17,6 +18,17 @@ const float FLOOR_SIZE = 20.0f;
 const float PLAYER_SIZE = 1.0f;
 const float PLAYER_SPEED = 6.0f;
 const float PLAYER_LIMIT = FLOOR_SIZE / 2 - PLAYER_SIZE / 2;
+
+// ----- Character -----
+const Vector3 LEG_SIZE = { 0.3f, 0.35f, 0.3f };
+const Vector3 LEFT_LEG_PLACE = { -0.17f, 0.175f, 0.0f };
+const Vector3 RIGHT_LEG_PLACE = { 0.17f, 0.175f, 0.0f };
+const Vector3 BODY_SIZE = { 0.7f, 0.5f, 0.45f };
+const Vector3 BODY_PLACE = { 0.0f, 0.6f, 0.0f };
+const Vector3 HEAD_SIZE = { 0.45f, 0.45f, 0.45f };
+const Vector3 HEAD_PLACE = { 0.0f, 1.075f, 0.0f };
+const Vector3 SHADES_SIZE = { 0.4f, 0.1f, 0.05f };
+const Vector3 SHADES_PLACE = { 0.0f, 1.1f, 0.23f };
 
 // ----- Box -----
 const float BOX_SIZE = 0.8f;
@@ -106,6 +118,20 @@ void FollowPlayer(Camera3D& camera, Vector3 player)
     camera.position = Vector3Add(CAMERA_OFFSET, player);
 }
 
+void DrawPlayer(Vector3 position)
+{
+    rlPushMatrix();
+    rlTranslatef(position.x, 0.0f, position.z);
+
+    DrawCubeV(LEFT_LEG_PLACE, LEG_SIZE, BLACK);
+    DrawCubeV(RIGHT_LEG_PLACE, LEG_SIZE, BLACK);
+    DrawCubeV(BODY_PLACE, BODY_SIZE, WHITE);
+    DrawCubeV(HEAD_PLACE, HEAD_SIZE, BEIGE);
+    DrawCubeV(SHADES_PLACE, SHADES_SIZE, BLACK);
+
+    rlPopMatrix();
+}
+
 int main()
 {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Drop Day");
@@ -134,7 +160,7 @@ int main()
         BeginMode3D(camera);
         DrawPlane({ 0.0f, 0.0f, 0.0f }, { FLOOR_SIZE, FLOOR_SIZE }, DARKGRAY);
         DrawCylinder({ boxPosition.x, 0.0f, boxPosition.z }, SHADOW_RADIUS, SHADOW_RADIUS, SHADOW_HEIGHT, 16, BLACK);
-        DrawCube(playerPosition, PLAYER_SIZE, PLAYER_SIZE, PLAYER_SIZE, PURPLE);
+        DrawPlayer(playerPosition);
         DrawCube(boxPosition, BOX_SIZE, BOX_SIZE, BOX_SIZE, GOLD);
         EndMode3D();
         DrawText(TextFormat("Score: %i", score), 20, 20, 40, WHITE);
