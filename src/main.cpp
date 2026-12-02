@@ -16,6 +16,50 @@ const float FLOOR_SIZE = 20.0f;
 // ----- Player -----
 const float PLAYER_SIZE = 1.0f;
 const float PLAYER_SPEED = 6.0f;
+const float PLAYER_LIMIT = FLOOR_SIZE / 2 - PLAYER_SIZE / 2;
+
+void MovePlayer(Vector3& position, float deltaTime)
+{
+    if (IsKeyDown(KEY_RIGHT))
+    {
+        position.x += PLAYER_SPEED * deltaTime;
+    }
+
+    if (IsKeyDown(KEY_LEFT))
+    {
+        position.x -= PLAYER_SPEED * deltaTime;
+    }
+
+    if (IsKeyDown(KEY_UP))
+    {
+        position.z -= PLAYER_SPEED * deltaTime;
+    }
+
+    if (IsKeyDown(KEY_DOWN))
+    {
+        position.z += PLAYER_SPEED * deltaTime;
+    }
+
+    if (position.x > PLAYER_LIMIT)
+    {
+        position.x = PLAYER_LIMIT;
+    }
+
+    if (position.x < -PLAYER_LIMIT)
+    {
+        position.x = -PLAYER_LIMIT;
+    }
+
+    if (position.z > PLAYER_LIMIT)
+    {
+        position.z = PLAYER_LIMIT;
+    }
+
+    if (position.z < -PLAYER_LIMIT)
+    {
+        position.z = -PLAYER_LIMIT;
+    }
+}
 
 int main()
 {
@@ -35,26 +79,7 @@ int main()
     while (!WindowShouldClose())
     {
         float deltaTime = GetFrameTime();
-
-        if (IsKeyDown(KEY_RIGHT))
-        {
-            playerPosition.x += PLAYER_SPEED * deltaTime;
-        }
-
-        if (IsKeyDown(KEY_LEFT))
-        {
-            playerPosition.x -= PLAYER_SPEED * deltaTime;
-        }
-
-        if (IsKeyDown(KEY_UP))
-        {
-            playerPosition.z -= PLAYER_SPEED * deltaTime;
-        }
-
-        if (IsKeyDown(KEY_DOWN))
-        {
-            playerPosition.z += PLAYER_SPEED * deltaTime;
-        }
+        MovePlayer(playerPosition, deltaTime);
 
         BeginDrawing();
         ClearBackground(BLACK);
