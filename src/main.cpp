@@ -29,11 +29,19 @@ const Vector3 HEAD_SIZE = { 0.45f, 0.45f, 0.45f };
 const Vector3 HEAD_PLACE = { 0.0f, 1.075f, 0.0f };
 const Vector3 SHADES_SIZE = { 0.4f, 0.1f, 0.05f };
 const Vector3 SHADES_PLACE = { 0.0f, 1.1f, 0.23f };
+const Vector3 ARM_SIZE = { 0.15f, 0.15f, 0.4f };
+const Vector3 LEFT_ARM_PLACE = { -0.3f, 0.5f, 0.3f };
+const Vector3 RIGHT_ARM_PLACE = { 0.3f, 0.5f, 0.3f };
 
 // ----- Run -----
 const float RUN_RATE = 14.0f;
 const float RUN_SWING = 0.2f;
 const float RUN_WOBBLE = 8.0f;
+
+// ----- Stack -----
+const float STACK_BOX_SIZE = 0.35f;
+const float STACK_BOTTOM = 0.75f;
+const float STACK_FRONT = 0.4f;
 
 // ----- Box -----
 const float BOX_SIZE = 0.8f;
@@ -135,7 +143,7 @@ void UpdateRunTime(float& runTime, float deltaTime)
     }
 }
 
-void DrawPlayer(Vector3 position, float runTime)
+void DrawPlayer(Vector3 position, float runTime, int score)
 {
     float wave = sinf(runTime * RUN_RATE);
     float swing = wave * RUN_SWING;
@@ -150,6 +158,15 @@ void DrawPlayer(Vector3 position, float runTime)
     DrawCubeV(BODY_PLACE, BODY_SIZE, WHITE);
     DrawCubeV(HEAD_PLACE, HEAD_SIZE, BEIGE);
     DrawCubeV(SHADES_PLACE, SHADES_SIZE, BLACK);
+    DrawCubeV(RIGHT_ARM_PLACE, ARM_SIZE, BEIGE);
+    DrawCubeV(LEFT_ARM_PLACE, ARM_SIZE, BEIGE);
+
+    for (int i = 0; i < score; i++)
+    {
+        Vector3 place = { 0.0f, STACK_BOTTOM + i * STACK_BOX_SIZE, STACK_FRONT };
+        DrawCube(place, STACK_BOX_SIZE, STACK_BOX_SIZE, STACK_BOX_SIZE, GOLD);
+        DrawCubeWires(place, STACK_BOX_SIZE, STACK_BOX_SIZE, STACK_BOX_SIZE, BLACK);
+    }
 
     rlPopMatrix();
 }
@@ -184,7 +201,7 @@ int main()
         BeginMode3D(camera);
         DrawPlane({ 0.0f, 0.0f, 0.0f }, { FLOOR_SIZE, FLOOR_SIZE }, DARKGRAY);
         DrawCylinder({ boxPosition.x, 0.0f, boxPosition.z }, SHADOW_RADIUS, SHADOW_RADIUS, SHADOW_HEIGHT, 16, BLACK);
-        DrawPlayer(playerPosition, runTime);
+        DrawPlayer(playerPosition, runTime, score);
         DrawCube(boxPosition, BOX_SIZE, BOX_SIZE, BOX_SIZE, GOLD);
         EndMode3D();
         DrawText(TextFormat("Score: %i", score), 20, 20, 40, WHITE);
