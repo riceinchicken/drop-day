@@ -197,7 +197,7 @@ void UpdateRunTime(float& runTime, float deltaTime)
     }
 }
 
-void DrawPlayer(Vector3 position, float runTime, int carried)
+void DrawPlayer(Vector3 position, float runTime, int carried, float facing)
 {
     float wave = sinf(runTime * RUN_RATE);
     float swing = wave * RUN_SWING;
@@ -211,6 +211,7 @@ void DrawPlayer(Vector3 position, float runTime, int carried)
 
     rlPushMatrix();
     rlTranslatef(position.x, 0.0f, position.z);
+    rlRotatef(facing, 0.0f, 1.0f, 0.0f);
     rlRotatef(wobble, 0.0f, 0.0f, 1.0f);
     rlRotatef(-lean, 1.0f, 0.0f, 0.0f);
 
@@ -232,6 +233,37 @@ void DrawPlayer(Vector3 position, float runTime, int carried)
     rlPopMatrix();
 }
 
+void UpdateFacing(float& facing)
+{
+    float x = 0.0f;
+    float z = 0.0f;
+
+    if (IsKeyDown(KEY_RIGHT))
+    {
+        x += 1.0f;
+    }
+
+    if (IsKeyDown(KEY_LEFT))
+    {
+        x -= 1.0f;
+    }
+
+    if (IsKeyDown(KEY_UP))
+    {
+        z -= 1.0f;
+    }
+
+    if (IsKeyDown(KEY_DOWN))
+    {
+        z += 1.0f;
+    }
+
+    if (x != 0.0f || z != 0.0f)
+    {
+        facing = atan2f(x, z) * RAD2DEG;
+    }
+}
+
 int main()
 {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Drop Day");
@@ -249,11 +281,13 @@ int main()
     float runTime = 0.0f;
     int money = 0;
     Shoe boxShoe = PickShoe();
+    float facing = 0.0f;
 
     while (!WindowShouldClose())
     {
         float deltaTime = GetFrameTime();
         MovePlayer(playerPosition, deltaTime);
+        UpdateFacing(facing);
         UpdateRunTime(runTime, deltaTime);
         UpdateBox(boxPosition, boxShoe, deltaTime);
         CheckCatch(boxPosition, boxShoe, playerPosition, carried);
@@ -266,7 +300,7 @@ int main()
         DrawPlane({ 0.0f, 0.0f, 0.0f }, { FLOOR_SIZE, FLOOR_SIZE }, DARKGRAY);
         DrawCubeV(SHOP_PLACE, SHOP_SIZE, DARKPURPLE);
         DrawCylinder({ boxPosition.x, 0.0f, boxPosition.z }, SHADOW_RADIUS, SHADOW_RADIUS, SHADOW_HEIGHT, 16, BLACK);
-        DrawPlayer(playerPosition, runTime, carried);
+        DrawPlayer(playerPosition, runTime, carried, facing);
         DrawCube(boxPosition, BOX_SIZE, BOX_SIZE, BOX_SIZE, boxShoe.color);
         EndMode3D();
         DrawText(TextFormat("Boxes: %i", carried), 20, 20, 40, BLUE);
