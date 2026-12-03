@@ -90,27 +90,37 @@ const Vector3 SHOP_SIZE = { 5.5f, 2.0f, 2.5f };
 const float SELL_DISTANCE = 2.0f;
 const int BOX_PRICE = 100;
 
-void MovePlayer(Vector3& position, float deltaTime)
+Vector3 ReadDirection()
 {
+    Vector3 direction = { 0.0f, 0.0f, 0.0f };
+
     if (IsKeyDown(KEY_RIGHT))
     {
-        position.x += PLAYER_SPEED * deltaTime;
+        direction.x += 1.0f;
     }
 
     if (IsKeyDown(KEY_LEFT))
     {
-        position.x -= PLAYER_SPEED * deltaTime;
+        direction.x -= 1.0f;
     }
 
     if (IsKeyDown(KEY_UP))
     {
-        position.z -= PLAYER_SPEED * deltaTime;
+        direction.z -= 1.0f;
     }
 
     if (IsKeyDown(KEY_DOWN))
     {
-        position.z += PLAYER_SPEED * deltaTime;
+        direction.z += 1.0f;
     }
+
+    return Vector3Normalize(direction);
+}
+
+void MovePlayer(Vector3& position, Vector3 direction, float deltaTime)
+{
+    position.x += direction.x * PLAYER_SPEED * deltaTime;
+    position.z += direction.z * PLAYER_SPEED * deltaTime;
 
     if (position.x > PLAYER_LIMIT)
     {
@@ -185,9 +195,9 @@ void FollowPlayer(Camera3D& camera, Vector3 player)
     camera.position = Vector3Add(CAMERA_OFFSET, player);
 }
 
-void UpdateRunTime(float& runTime, float deltaTime)
+void UpdateRunTime(float& runTime, Vector3 direction, float deltaTime)
 {
-    if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_UP) || IsKeyDown(KEY_DOWN))
+    if (direction.x != 0.0f || direction.z != 0.0f)
     {
         runTime += deltaTime;
     }
@@ -233,34 +243,11 @@ void DrawPlayer(Vector3 position, float runTime, int carried, float facing)
     rlPopMatrix();
 }
 
-void UpdateFacing(float& facing)
+void UpdateFacing(float& facing, Vector3 direction)
 {
-    float x = 0.0f;
-    float z = 0.0f;
-
-    if (IsKeyDown(KEY_RIGHT))
+    if (direction.x != 0.0f || direction.z != 0.0f)
     {
-        x += 1.0f;
-    }
-
-    if (IsKeyDown(KEY_LEFT))
-    {
-        x -= 1.0f;
-    }
-
-    if (IsKeyDown(KEY_UP))
-    {
-        z -= 1.0f;
-    }
-
-    if (IsKeyDown(KEY_DOWN))
-    {
-        z += 1.0f;
-    }
-
-    if (x != 0.0f || z != 0.0f)
-    {
-        facing = atan2f(x, z) * RAD2DEG;
+        facing = atan2f(direction.x, direction.z) * RAD2DEG;
     }
 }
 
@@ -286,9 +273,10 @@ int main()
     while (!WindowShouldClose())
     {
         float deltaTime = GetFrameTime();
-        MovePlayer(playerPosition, deltaTime);
-        UpdateFacing(facing);
-        UpdateRunTime(runTime, deltaTime);
+        Vector3 direction = ReadDirection();
+        MovePlayer(playerPosition, direction, deltaTime);
+        UpdateFacing(facing, direction);
+        UpdateRunTime(runTime, direction, deltaTime);
         UpdateBox(boxPosition, boxShoe, deltaTime);
         CheckCatch(boxPosition, boxShoe, playerPosition, carried);
         CheckSell(playerPosition, carried, money);
