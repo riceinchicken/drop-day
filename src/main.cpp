@@ -118,14 +118,14 @@ void UpdateBox(Vector3& position, float deltaTime)
     }
 }
 
-void CheckCatch(Vector3& box, Vector3 player, int& score)
+void CheckCatch(Vector3& box, Vector3 player, int& carried)
 {
     float distance = Vector3Distance(box, player);
 
     if (distance < CATCH_DISTANCE)
     {
         ResetBox(box);
-        score += 1;
+        carried += 1;
     }
 }
 
@@ -147,12 +147,12 @@ void UpdateRunTime(float& runTime, float deltaTime)
     }
 }
 
-void DrawPlayer(Vector3 position, float runTime, int score)
+void DrawPlayer(Vector3 position, float runTime, int carried)
 {
     float wave = sinf(runTime * RUN_RATE);
     float swing = wave * RUN_SWING;
     float wobble = wave * RUN_WOBBLE;
-    float lean = score * LEAN_PER_BOX;
+    float lean = carried * LEAN_PER_BOX;
 
     if (lean > LEAN_MAX)
     {
@@ -172,7 +172,7 @@ void DrawPlayer(Vector3 position, float runTime, int score)
     DrawCubeV(RIGHT_ARM_PLACE, ARM_SIZE, BEIGE);
     DrawCubeV(LEFT_ARM_PLACE, ARM_SIZE, BEIGE);
 
-    for (int i = 0; i < score; i++)
+    for (int i = 0; i < carried; i++)
     {
         Vector3 place = { 0.0f, STACK_BOTTOM + i * STACK_BOX_SIZE, STACK_FRONT };
         DrawCube(place, STACK_BOX_SIZE, STACK_BOX_SIZE, STACK_BOX_SIZE, GOLD);
@@ -195,7 +195,7 @@ int main()
     // ----- State -----
     Vector3 boxPosition = { 0.0f, BOX_START_HEIGHT, 0.0f };
     Vector3 playerPosition = { 0.0f, PLAYER_SIZE / 2, 0.0f };
-    int score = 0;
+    int carried = 0;
     float runTime = 0.0f;
 
     while (!WindowShouldClose())
@@ -204,7 +204,7 @@ int main()
         MovePlayer(playerPosition, deltaTime);
         UpdateRunTime(runTime, deltaTime);
         UpdateBox(boxPosition, deltaTime);
-        CheckCatch(boxPosition, playerPosition, score);
+        CheckCatch(boxPosition, playerPosition, carried);
         FollowPlayer(camera, playerPosition);
 
         BeginDrawing();
@@ -212,10 +212,10 @@ int main()
         BeginMode3D(camera);
         DrawPlane({ 0.0f, 0.0f, 0.0f }, { FLOOR_SIZE, FLOOR_SIZE }, DARKGRAY);
         DrawCylinder({ boxPosition.x, 0.0f, boxPosition.z }, SHADOW_RADIUS, SHADOW_RADIUS, SHADOW_HEIGHT, 16, BLACK);
-        DrawPlayer(playerPosition, runTime, score);
+        DrawPlayer(playerPosition, runTime, carried);
         DrawCube(boxPosition, BOX_SIZE, BOX_SIZE, BOX_SIZE, GOLD);
         EndMode3D();
-        DrawText(TextFormat("Score: %i", score), 20, 20, 40, WHITE);
+        DrawText(TextFormat("Boxes: %i", carried), 20, 20, 40, WHITE);
         EndDrawing();
     }
 
