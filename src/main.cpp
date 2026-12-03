@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "rlgl.h"
+#include <vector>
 
 // ----- Window -----
 const int WINDOW_WIDTH = 1280;
@@ -88,7 +89,6 @@ const int SHOE_MODEL_COUNT = 6;
 const Vector3 SHOP_PLACE = { 0.0f, 1.0f, 8.0f };
 const Vector3 SHOP_SIZE = { 5.5f, 2.0f, 2.5f };
 const float SELL_DISTANCE = 2.0f;
-const int BOX_PRICE = 100;
 
 Vector3 ReadDirection()
 {
@@ -167,25 +167,29 @@ void UpdateBox(Vector3& position, Shoe& shoe, float deltaTime)
     }
 }
 
-void CheckCatch(Vector3& box, Shoe& shoe, Vector3 player, int& carried)
+void CheckCatch(Vector3& box, Shoe& shoe, Vector3 player, std::vector<Shoe>& carried)
 {
     float distance = Vector3Distance(box, player);
 
     if (distance < CATCH_DISTANCE)
     {
+        carried.push_back(shoe);
         ResetBox(box, shoe);
-        carried += 1;
     }
 }
 
-void CheckSell(Vector3 player, int& carried, int& money)
+void CheckSell(Vector3 player, std::vector<Shoe>& carried, int& money)
 {
     float distance = Vector3Distance(player, SHOP_PLACE);
 
     if (distance < SELL_DISTANCE)
     {
-        money += carried * BOX_PRICE;
-        carried = 0;
+        for (int i = 0; i < (int)carried.size(); i++)
+        {
+            money += carried[i].price;
+        }
+
+        carried.clear();
     }
 }
 
@@ -207,12 +211,13 @@ void UpdateRunTime(float& runTime, Vector3 direction, float deltaTime)
     }
 }
 
-void DrawPlayer(Vector3 position, float runTime, int carried, float facing)
+void DrawPlayer(Vector3 position, float runTime, std::vector<Shoe>& carried, float facing)
 {
+    int count = (int)carried.size();
     float wave = sinf(runTime * RUN_RATE);
     float swing = wave * RUN_SWING;
     float wobble = wave * RUN_WOBBLE;
-    float lean = carried * LEAN_PER_BOX;
+    float lean = count * LEAN_PER_BOX;
 
     if (lean > LEAN_MAX)
     {
@@ -233,10 +238,10 @@ void DrawPlayer(Vector3 position, float runTime, int carried, float facing)
     DrawCapsule(LEFT_SHOULDER, LEFT_HAND, ARM_RADIUS, ROUND_SLICES, ROUND_RINGS, WHITE);
     DrawCapsule(RIGHT_SHOULDER, RIGHT_HAND, ARM_RADIUS, ROUND_SLICES, ROUND_RINGS, WHITE);
 
-    for (int i = 0; i < carried; i++)
+    for (int i = 0; i < count; i++)
     {
         Vector3 place = { 0.0f, STACK_BOTTOM + i * STACK_BOX_SIZE, STACK_FRONT };
-        DrawCube(place, STACK_BOX_SIZE, STACK_BOX_SIZE, STACK_BOX_SIZE, GOLD);
+        DrawCube(place, STACK_BOX_SIZE, STACK_BOX_SIZE, STACK_BOX_SIZE, carried[i].color);
         DrawCubeWires(place, STACK_BOX_SIZE, STACK_BOX_SIZE, STACK_BOX_SIZE, BLACK);
     }
 
@@ -264,11 +269,11 @@ int main()
     // ----- State -----
     Vector3 boxPosition = { 0.0f, BOX_START_HEIGHT, 0.0f };
     Vector3 playerPosition = { 0.0f, PLAYER_SIZE / 2, 0.0f };
-    int carried = 0;
     float runTime = 0.0f;
     int money = 0;
     Shoe boxShoe = PickShoe();
     float facing = 0.0f;
+    std::vector<Shoe> carried;
 
     while (!WindowShouldClose())
     {
@@ -291,7 +296,7 @@ int main()
         DrawPlayer(playerPosition, runTime, carried, facing);
         DrawCube(boxPosition, BOX_SIZE, BOX_SIZE, BOX_SIZE, boxShoe.color);
         EndMode3D();
-        DrawText(TextFormat("Boxes: %i", carried), 20, 20, 40, BLUE);
+        DrawText(TextFormat("Boxes: %i", (int)carried.size()), 20, 20, 40, BLUE);
         DrawText(TextFormat("Money: %i", money), 20, 70, 40, GREEN);
         EndDrawing();
     }
