@@ -19,6 +19,8 @@ const float FLOOR_SIZE = 20.0f;
 const float PLAYER_SIZE = 1.0f;
 const float PLAYER_SPEED = 6.0f;
 const float PLAYER_LIMIT = FLOOR_SIZE / 2 - PLAYER_SIZE / 2;
+const float PLAYER_ACCELERATION = 30.0f;
+const float PLAYER_FRICTION = 8.0f;
 
 // ----- Character -----
 const Vector3 HEAD_PLACE = { 0.0f, 1.075f, 0.0f };
@@ -117,10 +119,23 @@ Vector3 ReadDirection()
     return Vector3Normalize(direction);
 }
 
-void MovePlayer(Vector3& position, Vector3 direction, float deltaTime)
+void UpdateVelocity(Vector3& velocity, Vector3 direction, float deltaTime)
 {
-    position.x += direction.x * PLAYER_SPEED * deltaTime;
-    position.z += direction.z * PLAYER_SPEED * deltaTime;
+    Vector3 target = Vector3Scale(direction, PLAYER_SPEED);
+    float step = PLAYER_FRICTION;
+
+    if (direction.x != 0.0f || direction.z != 0.0f)
+    {
+        step = PLAYER_ACCELERATION;
+    }
+
+    velocity = Vector3MoveTowards(velocity, target, step * deltaTime);
+}
+
+void MovePlayer(Vector3& position, Vector3& velocity, float deltaTime)
+{
+    position.x += velocity.x * deltaTime;
+    position.z += velocity.z * deltaTime;
 
     if (position.x > PLAYER_LIMIT)
     {
@@ -274,12 +289,14 @@ int main()
     Shoe boxShoe = PickShoe();
     float facing = 0.0f;
     std::vector<Shoe> carried;
+    Vector3 velocity = { 0.0f, 0.0f, 0.0f };
 
     while (!WindowShouldClose())
     {
         float deltaTime = GetFrameTime();
         Vector3 direction = ReadDirection();
-        MovePlayer(playerPosition, direction, deltaTime);
+        UpdateVelocity(velocity, direction, deltaTime);
+        MovePlayer(playerPosition, velocity, deltaTime);
         UpdateFacing(facing, direction);
         UpdateRunTime(runTime, direction, deltaTime);
         UpdateBox(boxPosition, boxShoe, deltaTime);
