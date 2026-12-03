@@ -104,6 +104,9 @@ const float SKID_SPEED = 1.0f;
 const Color DUST_COLOR = WHITE;
 const Color SMOKE_COLOR = GRAY;
 
+// ----- Misses -----
+const int MAX_MISSES = 3;
+
 // ----- Shop -----
 const Vector3 SHOP_PLACE = { 0.0f, 1.0f, 8.0f };
 const Vector3 SHOP_SIZE = { 5.5f, 2.0f, 2.5f };
@@ -199,12 +202,13 @@ void ResetBox(Vector3& position, Shoe& shoe)
     shoe = PickShoe();
 }
 
-void UpdateBox(Vector3& position, Shoe& shoe, float deltaTime)
+void UpdateBox(Vector3& position, Shoe& shoe, int& misses, float deltaTime)
 {
     position.y -= BOX_FALL_SPEED * deltaTime;
 
     if (position.y < BOX_SIZE / 2)
     {
+        misses += 1;
         ResetBox(position, shoe);
     }
 }
@@ -359,22 +363,28 @@ int main()
     std::vector<Shoe> carried;
     Vector3 velocity = { 0.0f, 0.0f, 0.0f };
     std::vector<Puff> puffs;
+    int misses = 0;
 
     while (!WindowShouldClose())
     {
         float deltaTime = GetFrameTime();
-        Vector3 direction = ReadDirection();
-        float speed = ReadSpeed();
-        UpdateVelocity(velocity, direction, speed, deltaTime);
-        MovePlayer(playerPosition, velocity, deltaTime);
-        AddDust(puffs, playerPosition, direction, velocity);
-        UpdateDust(puffs, deltaTime);
-        UpdateFacing(facing, direction);
-        UpdateRunTime(runTime, direction, deltaTime);
-        UpdateBox(boxPosition, boxShoe, deltaTime);
-        CheckCatch(boxPosition, boxShoe, playerPosition, carried);
-        CheckSell(playerPosition, carried, money);
-        FollowPlayer(camera, playerPosition);
+        bool gameOver = misses >= MAX_MISSES;
+
+        if (!gameOver)
+        {
+            Vector3 direction = ReadDirection();
+            float speed = ReadSpeed();
+            UpdateVelocity(velocity, direction, speed, deltaTime);
+            MovePlayer(playerPosition, velocity, deltaTime);
+            AddDust(puffs, playerPosition, direction, velocity);
+            UpdateDust(puffs, deltaTime);
+            UpdateFacing(facing, direction);
+            UpdateRunTime(runTime, direction, deltaTime);
+            UpdateBox(boxPosition, boxShoe, misses, deltaTime);
+            CheckCatch(boxPosition, boxShoe, playerPosition, carried);
+            CheckSell(playerPosition, carried, money);
+            FollowPlayer(camera, playerPosition);
+        }
 
         BeginDrawing();
         ClearBackground(BLACK);
@@ -386,8 +396,20 @@ int main()
         DrawPlayer(playerPosition, runTime, carried, facing);
         DrawCube(boxPosition, BOX_SIZE, BOX_SIZE, BOX_SIZE, boxShoe.color);
         EndMode3D();
-        DrawText(TextFormat("Boxes: %i", (int)carried.size()), 20, 20, 40, BLUE);
-        DrawText(TextFormat("Money: %i", money), 20, 70, 40, GREEN);
+
+        if (!gameOver)
+        {
+            DrawText(TextFormat("Boxes: %i", (int)carried.size()), 20, 20, 40, BLUE);
+            DrawText(TextFormat("Money: %i", money), 20, 70, 40, GREEN);
+            DrawText(TextFormat("Misses: %i / %i", misses, MAX_MISSES), 20, 120, 40, RED);
+        }
+
+        if (gameOver)
+        {
+            DrawText("GAME OVER", 540, 355, 90, WHITE);
+            DrawText(TextFormat("Money: %i", money), 640, 255, 90, GREEN);
+        }
+
         EndDrawing();
     }
 
