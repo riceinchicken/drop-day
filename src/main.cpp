@@ -20,18 +20,26 @@ const float PLAYER_SPEED = 6.0f;
 const float PLAYER_LIMIT = FLOOR_SIZE / 2 - PLAYER_SIZE / 2;
 
 // ----- Character -----
-const Vector3 LEG_SIZE = { 0.3f, 0.35f, 0.3f };
-const Vector3 LEFT_LEG_PLACE = { -0.17f, 0.175f, 0.0f };
-const Vector3 RIGHT_LEG_PLACE = { 0.17f, 0.175f, 0.0f };
-const Vector3 BODY_SIZE = { 0.7f, 0.5f, 0.45f };
-const Vector3 BODY_PLACE = { 0.0f, 0.6f, 0.0f };
-const Vector3 HEAD_SIZE = { 0.45f, 0.45f, 0.45f };
 const Vector3 HEAD_PLACE = { 0.0f, 1.075f, 0.0f };
+const float HEAD_RADIUS = 0.22f;
 const Vector3 SHADES_SIZE = { 0.4f, 0.1f, 0.05f };
 const Vector3 SHADES_PLACE = { 0.0f, 1.1f, 0.23f };
-const Vector3 ARM_SIZE = { 0.15f, 0.15f, 0.4f };
-const Vector3 LEFT_ARM_PLACE = { -0.3f, 0.5f, 0.3f };
-const Vector3 RIGHT_ARM_PLACE = { 0.3f, 0.5f, 0.3f };
+const Vector3 BODY_BOTTOM = { 0.0f, 0.4f, 0.0f };
+const Vector3 BODY_TOP = { 0.0f, 0.5f, 0.0f };
+const float BODY_RADIUS = 0.25f;
+const Vector3 LEFT_HIP = { -0.19f, 0.3f, 0.0f };
+const Vector3 RIGHT_HIP = { 0.19f, 0.3f, 0.0f };
+const float LEG_RADIUS = 0.075f;
+const float FOOT_HEIGHT = LEG_RADIUS;
+const Vector3 LEFT_SHOULDER = { -0.25f, 0.5f, 0.1f };
+const Vector3 RIGHT_SHOULDER = { 0.25f, 0.5f, 0.1f };
+const Vector3 LEFT_HAND = { -0.3f, 0.5f, 0.3f };
+const Vector3 RIGHT_HAND = { 0.3f, 0.5f, 0.3f };
+const float ARM_RADIUS = 0.05f;
+
+// ----- Round -----
+const int ROUND_SLICES = 12;
+const int ROUND_RINGS = 6;
 
 // ----- Run -----
 const float RUN_RATE = 14.0f;
@@ -181,13 +189,13 @@ void DrawPlayer(Vector3 position, float runTime, int carried)
     rlRotatef(wobble, 0.0f, 0.0f, 1.0f);
     rlRotatef(-lean, 1.0f, 0.0f, 0.0f);
 
-    DrawCubeV({ LEFT_LEG_PLACE.x, LEFT_LEG_PLACE.y, swing }, LEG_SIZE, BLACK);
-    DrawCubeV({ RIGHT_LEG_PLACE.x, RIGHT_LEG_PLACE.y, -swing }, LEG_SIZE, BLACK);
-    DrawCubeV(BODY_PLACE, BODY_SIZE, WHITE);
-    DrawCubeV(HEAD_PLACE, HEAD_SIZE, BEIGE);
+    DrawSphere(HEAD_PLACE, HEAD_RADIUS, BEIGE);
+    DrawCapsule(BODY_BOTTOM, BODY_TOP, BODY_RADIUS, ROUND_SLICES, ROUND_RINGS, WHITE);
+    DrawCapsule(LEFT_HIP, { LEFT_HIP.x, FOOT_HEIGHT, swing }, LEG_RADIUS, ROUND_SLICES, ROUND_RINGS, BLACK);
+    DrawCapsule(RIGHT_HIP, { RIGHT_HIP.x, FOOT_HEIGHT, -swing }, LEG_RADIUS, ROUND_SLICES, ROUND_RINGS, BLACK);
     DrawCubeV(SHADES_PLACE, SHADES_SIZE, BLACK);
-    DrawCubeV(RIGHT_ARM_PLACE, ARM_SIZE, BEIGE);
-    DrawCubeV(LEFT_ARM_PLACE, ARM_SIZE, BEIGE);
+    DrawCapsule(LEFT_SHOULDER, LEFT_HAND, ARM_RADIUS, ROUND_SLICES, ROUND_RINGS, WHITE);
+    DrawCapsule(RIGHT_SHOULDER, RIGHT_HAND, ARM_RADIUS, ROUND_SLICES, ROUND_RINGS, WHITE);
 
     for (int i = 0; i < carried; i++)
     {
