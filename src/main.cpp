@@ -93,12 +93,16 @@ struct Puff
 {
     Vector3 place;
     float age;
+    Color color;
 };
 
 const float DUST_SPEED = 7.0f;
 const float PUFF_RADIUS = 0.35f;
 const float PUFF_HEIGHT = 0.1f;
 const float PUFF_LIFE = 0.4f;
+const float SKID_SPEED = 1.0f;
+const Color DUST_COLOR = WHITE;
+const Color SMOKE_COLOR = GRAY;
 
 // ----- Shop -----
 const Vector3 SHOP_PLACE = { 0.0f, 1.0f, 8.0f };
@@ -294,11 +298,21 @@ void UpdateFacing(float& facing, Vector3 direction)
     }
 }
 
-void AddDust(std::vector<Puff>& puffs, Vector3 player, Vector3 velocity)
+void AddDust(std::vector<Puff>& puffs, Vector3 player, Vector3 direction, Vector3 velocity)
 {
-    if (Vector3Length(velocity) > DUST_SPEED)
+    float moving = Vector3Length(velocity);
+    bool sprinting = moving > DUST_SPEED;
+    bool skidding = direction.x == 0.0f && direction.z == 0.0f && moving > SKID_SPEED;
+    Color color = DUST_COLOR;
+
+    if (skidding)
     {
-        Puff puff = { { player.x, PUFF_HEIGHT, player.z }, 0.0f };
+        color = SMOKE_COLOR;
+    }
+
+    if (sprinting || skidding)
+    {
+        Puff puff = { { player.x, PUFF_HEIGHT, player.z }, 0.0f, color };
         puffs.push_back(puff);
     }
 }
@@ -308,7 +322,7 @@ void DrawDust(std::vector<Puff>& puffs)
     for (int i = 0; i < (int)puffs.size(); i++)
     {
         float size = PUFF_RADIUS * (1.0f - puffs[i].age / PUFF_LIFE);
-        DrawSphere(puffs[i].place, size, LIGHTGRAY);
+        DrawSphere(puffs[i].place, size, puffs[i].color);
     }
 }
 
@@ -353,7 +367,7 @@ int main()
         float speed = ReadSpeed();
         UpdateVelocity(velocity, direction, speed, deltaTime);
         MovePlayer(playerPosition, velocity, deltaTime);
-        AddDust(puffs, playerPosition, velocity);
+        AddDust(puffs, playerPosition, direction, velocity);
         UpdateDust(puffs, deltaTime);
         UpdateFacing(facing, direction);
         UpdateRunTime(runTime, direction, deltaTime);
