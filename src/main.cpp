@@ -43,6 +43,10 @@ const float STACK_BOX_SIZE = 0.35f;
 const float STACK_BOTTOM = 0.75f;
 const float STACK_FRONT = 0.4f;
 
+// ----- Lean -----
+const float LEAN_PER_BOX = 3.0f;
+const float LEAN_MAX = 30.0f;
+
 // ----- Box -----
 const float BOX_SIZE = 0.8f;
 const float BOX_START_HEIGHT = 12.0f;
@@ -148,10 +152,17 @@ void DrawPlayer(Vector3 position, float runTime, int score)
     float wave = sinf(runTime * RUN_RATE);
     float swing = wave * RUN_SWING;
     float wobble = wave * RUN_WOBBLE;
+    float lean = score * LEAN_PER_BOX;
+
+    if (lean > LEAN_MAX)
+    {
+        lean = LEAN_MAX;
+    }
 
     rlPushMatrix();
     rlTranslatef(position.x, 0.0f, position.z);
     rlRotatef(wobble, 0.0f, 0.0f, 1.0f);
+    rlRotatef(-lean, 1.0f, 0.0f, 0.0f);
 
     DrawCubeV({ LEFT_LEG_PLACE.x, LEFT_LEG_PLACE.y, swing }, LEG_SIZE, BLACK);
     DrawCubeV({ RIGHT_LEG_PLACE.x, RIGHT_LEG_PLACE.y, -swing }, LEG_SIZE, BLACK);
