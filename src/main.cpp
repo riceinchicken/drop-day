@@ -21,6 +21,7 @@ const float PLAYER_SPEED = 6.0f;
 const float PLAYER_LIMIT = FLOOR_SIZE / 2 - PLAYER_SIZE / 2;
 const float PLAYER_ACCELERATION = 30.0f;
 const float PLAYER_FRICTION = 8.0f;
+const float SPRINT_SPEED = 10.0f;
 
 // ----- Character -----
 const Vector3 HEAD_PLACE = { 0.0f, 1.075f, 0.0f };
@@ -119,9 +120,19 @@ Vector3 ReadDirection()
     return Vector3Normalize(direction);
 }
 
-void UpdateVelocity(Vector3& velocity, Vector3 direction, float deltaTime)
+float ReadSpeed()
 {
-    Vector3 target = Vector3Scale(direction, PLAYER_SPEED);
+    if (IsKeyDown(KEY_LEFT_SHIFT))
+    {
+        return SPRINT_SPEED;
+    }
+
+    return PLAYER_SPEED;
+}
+
+void UpdateVelocity(Vector3& velocity, Vector3 direction, float speed, float deltaTime)
+{
+    Vector3 target = Vector3Scale(direction, speed);
     float step = PLAYER_FRICTION;
 
     if (direction.x != 0.0f || direction.z != 0.0f)
@@ -295,7 +306,8 @@ int main()
     {
         float deltaTime = GetFrameTime();
         Vector3 direction = ReadDirection();
-        UpdateVelocity(velocity, direction, deltaTime);
+        float speed = ReadSpeed();
+        UpdateVelocity(velocity, direction, speed, deltaTime);
         MovePlayer(playerPosition, velocity, deltaTime);
         UpdateFacing(facing, direction);
         UpdateRunTime(runTime, direction, deltaTime);
