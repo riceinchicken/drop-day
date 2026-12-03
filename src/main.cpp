@@ -58,6 +58,12 @@ const float SHADOW_HEIGHT = 0.02f;
 // ----- Catch -----
 const float CATCH_DISTANCE = 1.0f;
 
+// ----- Shop -----
+const Vector3 SHOP_PLACE = { 0.0f, 1.0f, 8.0f };
+const Vector3 SHOP_SIZE = { 5.5f, 2.0f, 2.5f };
+const float SELL_DISTANCE = 2.0f;
+const int BOX_PRICE = 100;
+
 void MovePlayer(Vector3& position, float deltaTime)
 {
     if (IsKeyDown(KEY_RIGHT))
@@ -129,6 +135,17 @@ void CheckCatch(Vector3& box, Vector3 player, int& carried)
     }
 }
 
+void CheckSell(Vector3 player, int& carried, int& money)
+{
+    float distance = Vector3Distance(player, SHOP_PLACE);
+
+    if (distance < SELL_DISTANCE)
+    {
+        money += carried * BOX_PRICE;
+        carried = 0;
+    }
+}
+
 void FollowPlayer(Camera3D& camera, Vector3 player)
 {
     camera.target = player;
@@ -197,6 +214,7 @@ int main()
     Vector3 playerPosition = { 0.0f, PLAYER_SIZE / 2, 0.0f };
     int carried = 0;
     float runTime = 0.0f;
+    int money = 0;
 
     while (!WindowShouldClose())
     {
@@ -205,17 +223,20 @@ int main()
         UpdateRunTime(runTime, deltaTime);
         UpdateBox(boxPosition, deltaTime);
         CheckCatch(boxPosition, playerPosition, carried);
+        CheckSell(playerPosition, carried, money);
         FollowPlayer(camera, playerPosition);
 
         BeginDrawing();
         ClearBackground(BLACK);
         BeginMode3D(camera);
         DrawPlane({ 0.0f, 0.0f, 0.0f }, { FLOOR_SIZE, FLOOR_SIZE }, DARKGRAY);
+        DrawCubeV(SHOP_PLACE, SHOP_SIZE, DARKPURPLE);
         DrawCylinder({ boxPosition.x, 0.0f, boxPosition.z }, SHADOW_RADIUS, SHADOW_RADIUS, SHADOW_HEIGHT, 16, BLACK);
         DrawPlayer(playerPosition, runTime, carried);
         DrawCube(boxPosition, BOX_SIZE, BOX_SIZE, BOX_SIZE, GOLD);
         EndMode3D();
-        DrawText(TextFormat("Boxes: %i", carried), 20, 20, 40, WHITE);
+        DrawText(TextFormat("Boxes: %i", carried), 20, 20, 40, BLUE);
+        DrawText(TextFormat("Money: %i", money), 20, 70, 40, GREEN);
         EndDrawing();
     }
 
