@@ -66,6 +66,24 @@ const float SHADOW_HEIGHT = 0.02f;
 // ----- Catch -----
 const float CATCH_DISTANCE = 1.0f;
 
+// ----- Shoes -----
+struct Shoe
+{
+    const char* name;
+    Color color;
+    int price;
+};
+
+const Shoe SHOE_MODELS[] = {
+    { "Tabi", BLACK, 1022 },
+    { "Gats", WHITE, 720 },
+    { "Ramone", LIGHTGRAY, 703 },
+    { "Strike Boots", BROWN, 995 },
+    { "Krueger", RED, 36045 },
+    { "YE BAPESTA", PINK, 2665 },
+};
+const int SHOE_MODEL_COUNT = 6;
+
 // ----- Shop -----
 const Vector3 SHOP_PLACE = { 0.0f, 1.0f, 8.0f };
 const Vector3 SHOP_SIZE = { 5.5f, 2.0f, 2.5f };
@@ -115,30 +133,37 @@ void MovePlayer(Vector3& position, float deltaTime)
     }
 }
 
-void ResetBox(Vector3& position)
+Shoe PickShoe()
+{
+    int number = GetRandomValue(0, SHOE_MODEL_COUNT - 1);
+    return SHOE_MODELS[number];
+}
+
+void ResetBox(Vector3& position, Shoe& shoe)
 {
     position.x = (float)GetRandomValue(-BOX_RANGE, BOX_RANGE);
     position.y = BOX_START_HEIGHT;
     position.z = (float)GetRandomValue(-BOX_RANGE, BOX_RANGE);
+    shoe = PickShoe();
 }
 
-void UpdateBox(Vector3& position, float deltaTime)
+void UpdateBox(Vector3& position, Shoe& shoe, float deltaTime)
 {
     position.y -= BOX_FALL_SPEED * deltaTime;
 
     if (position.y < BOX_SIZE / 2)
     {
-        ResetBox(position);
+        ResetBox(position, shoe);
     }
 }
 
-void CheckCatch(Vector3& box, Vector3 player, int& carried)
+void CheckCatch(Vector3& box, Shoe& shoe, Vector3 player, int& carried)
 {
     float distance = Vector3Distance(box, player);
 
     if (distance < CATCH_DISTANCE)
     {
-        ResetBox(box);
+        ResetBox(box, shoe);
         carried += 1;
     }
 }
@@ -223,14 +248,15 @@ int main()
     int carried = 0;
     float runTime = 0.0f;
     int money = 0;
+    Shoe boxShoe = PickShoe();
 
     while (!WindowShouldClose())
     {
         float deltaTime = GetFrameTime();
         MovePlayer(playerPosition, deltaTime);
         UpdateRunTime(runTime, deltaTime);
-        UpdateBox(boxPosition, deltaTime);
-        CheckCatch(boxPosition, playerPosition, carried);
+        UpdateBox(boxPosition, boxShoe, deltaTime);
+        CheckCatch(boxPosition, boxShoe, playerPosition, carried);
         CheckSell(playerPosition, carried, money);
         FollowPlayer(camera, playerPosition);
 
@@ -241,7 +267,7 @@ int main()
         DrawCubeV(SHOP_PLACE, SHOP_SIZE, DARKPURPLE);
         DrawCylinder({ boxPosition.x, 0.0f, boxPosition.z }, SHADOW_RADIUS, SHADOW_RADIUS, SHADOW_HEIGHT, 16, BLACK);
         DrawPlayer(playerPosition, runTime, carried);
-        DrawCube(boxPosition, BOX_SIZE, BOX_SIZE, BOX_SIZE, GOLD);
+        DrawCube(boxPosition, BOX_SIZE, BOX_SIZE, BOX_SIZE, boxShoe.color);
         EndMode3D();
         DrawText(TextFormat("Boxes: %i", carried), 20, 20, 40, BLUE);
         DrawText(TextFormat("Money: %i", money), 20, 70, 40, GREEN);
