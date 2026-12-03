@@ -88,6 +88,18 @@ const Shoe SHOE_MODELS[] = {
 };
 const int SHOE_MODEL_COUNT = 6;
 
+// ----- Dust -----
+struct Puff
+{
+    Vector3 place;
+    float age;
+};
+
+const float DUST_SPEED = 7.0f;
+const float PUFF_RADIUS = 0.35f;
+const float PUFF_HEIGHT = 0.1f;
+const float PUFF_LIFE = 0.4f;
+
 // ----- Shop -----
 const Vector3 SHOP_PLACE = { 0.0f, 1.0f, 8.0f };
 const Vector3 SHOP_SIZE = { 5.5f, 2.0f, 2.5f };
@@ -282,6 +294,37 @@ void UpdateFacing(float& facing, Vector3 direction)
     }
 }
 
+void AddDust(std::vector<Puff>& puffs, Vector3 player, Vector3 velocity)
+{
+    if (Vector3Length(velocity) > DUST_SPEED)
+    {
+        Puff puff = { { player.x, PUFF_HEIGHT, player.z }, 0.0f };
+        puffs.push_back(puff);
+    }
+}
+
+void DrawDust(std::vector<Puff>& puffs)
+{
+    for (int i = 0; i < (int)puffs.size(); i++)
+    {
+        float size = PUFF_RADIUS * (1.0f - puffs[i].age / PUFF_LIFE);
+        DrawSphere(puffs[i].place, size, LIGHTGRAY);
+    }
+}
+
+void UpdateDust(std::vector<Puff>& puffs, float deltaTime)
+{
+    for (int i = 0; i < (int)puffs.size(); i++)
+    {
+        puffs[i].age += deltaTime;
+    }
+
+    if (!puffs.empty() && puffs[0].age > PUFF_LIFE)
+    {
+        puffs.erase(puffs.begin());
+    }
+}
+
 int main()
 {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Drop Day");
@@ -301,6 +344,7 @@ int main()
     float facing = 0.0f;
     std::vector<Shoe> carried;
     Vector3 velocity = { 0.0f, 0.0f, 0.0f };
+    std::vector<Puff> puffs;
 
     while (!WindowShouldClose())
     {
@@ -309,6 +353,8 @@ int main()
         float speed = ReadSpeed();
         UpdateVelocity(velocity, direction, speed, deltaTime);
         MovePlayer(playerPosition, velocity, deltaTime);
+        AddDust(puffs, playerPosition, velocity);
+        UpdateDust(puffs, deltaTime);
         UpdateFacing(facing, direction);
         UpdateRunTime(runTime, direction, deltaTime);
         UpdateBox(boxPosition, boxShoe, deltaTime);
@@ -322,6 +368,7 @@ int main()
         DrawPlane({ 0.0f, 0.0f, 0.0f }, { FLOOR_SIZE, FLOOR_SIZE }, DARKGRAY);
         DrawCubeV(SHOP_PLACE, SHOP_SIZE, DARKPURPLE);
         DrawCylinder({ boxPosition.x, 0.0f, boxPosition.z }, SHADOW_RADIUS, SHADOW_RADIUS, SHADOW_HEIGHT, 16, BLACK);
+        DrawDust(puffs);
         DrawPlayer(playerPosition, runTime, carried, facing);
         DrawCube(boxPosition, BOX_SIZE, BOX_SIZE, BOX_SIZE, boxShoe.color);
         EndMode3D();
