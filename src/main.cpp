@@ -112,6 +112,12 @@ const Vector3 SHOP_PLACE = { 0.0f, 1.0f, 8.0f };
 const Vector3 SHOP_SIZE = { 5.5f, 2.0f, 2.5f };
 const float SELL_DISTANCE = 2.0f;
 
+// ----- Game over -----
+const int GAMEOVER_SIZE = 90;
+const int MONEY_Y = 255;
+const int GAMEOVER_Y = 355;
+const int PRESSR_Y = 455;
+
 Vector3 ReadDirection()
 {
     Vector3 direction = { 0.0f, 0.0f, 0.0f };
@@ -354,6 +360,13 @@ void ResetGame(int& misses, int& money, std::vector<Shoe>& carried, Vector3& box
     ResetBox(box, shoe);
 }
 
+void DrawCentered(const char* text, int y, int size, Color color)
+{
+    int width = MeasureText(text, size);
+    int x = (WINDOW_WIDTH - width) / 2;
+    DrawText(text, x, y, size, color);
+}
+
 int main()
 {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Drop Day");
@@ -422,9 +435,9 @@ int main()
 
         if (gameOver)
         {
-            DrawText("GAME OVER", 540, 355, 90, WHITE);
-            DrawText(TextFormat("Money: %i", money), 640, 255, 90, GREEN);
-            DrawText(TextFormat("Press R"), 740, 455, 90, PURPLE);
+            DrawCentered("GAME OVER", GAMEOVER_Y, GAMEOVER_SIZE, WHITE);
+            DrawCentered(TextFormat("Money: %i", money), MONEY_Y, GAMEOVER_SIZE, GREEN);
+            DrawCentered(TextFormat("Press R to Reset"), PRESSR_Y, GAMEOVER_SIZE, PURPLE);
         }
 
         EndDrawing();
