@@ -343,6 +343,17 @@ void UpdateDust(std::vector<Puff>& puffs, float deltaTime)
     }
 }
 
+void ResetGame(int& misses, int& money, std::vector<Shoe>& carried, Vector3& box, Shoe& shoe, Vector3& position, Vector3& velocity)
+{
+    misses = 0;
+    money = 0;
+    carried.clear();
+    position.x = 0;
+    position.z = 0;
+    velocity = { 0.0f, 0.0f, 0.0f };
+    ResetBox(box, shoe);
+}
+
 int main()
 {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Drop Day");
@@ -386,6 +397,11 @@ int main()
             FollowPlayer(camera, playerPosition);
         }
 
+        if (gameOver && IsKeyPressed(KEY_R))
+        {
+            ResetGame(misses, money, carried, boxPosition, boxShoe, playerPosition, velocity);
+        }
+
         BeginDrawing();
         ClearBackground(BLACK);
         BeginMode3D(camera);
@@ -408,6 +424,7 @@ int main()
         {
             DrawText("GAME OVER", 540, 355, 90, WHITE);
             DrawText(TextFormat("Money: %i", money), 640, 255, 90, GREEN);
+            DrawText(TextFormat("Press R"), 740, 455, 90, PURPLE);
         }
 
         EndDrawing();
