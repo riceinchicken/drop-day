@@ -68,6 +68,8 @@ const float SHADOW_RADIUS = 0.5f;
 const float SHADOW_HEIGHT = 0.02f;
 const int BOXFALLING_HEIGHT = 160;
 const int BOXFALLING_SIZE = 40;
+const float BOX_SPEED_UP = 0.3f;
+const float BOX_MAX_SPEED = 10.0f;
 
 // ----- Catch -----
 const float CATCH_DISTANCE = 1.0f;
@@ -210,9 +212,9 @@ void ResetBox(Vector3& position, Shoe& shoe)
     shoe = PickShoe();
 }
 
-void UpdateBox(Vector3& position, Shoe& shoe, int& misses, float deltaTime)
+void UpdateBox(Vector3& position, Shoe& shoe, int& misses, float deltaTime, float fallSpeed)
 {
-    position.y -= BOX_FALL_SPEED * deltaTime;
+    position.y -= fallSpeed * deltaTime;
 
     if (position.y < BOX_SIZE / 2)
     {
@@ -221,12 +223,19 @@ void UpdateBox(Vector3& position, Shoe& shoe, int& misses, float deltaTime)
     }
 }
 
-void CheckCatch(Vector3& box, Shoe& shoe, Vector3 player, std::vector<Shoe>& carried)
+void CheckCatch(Vector3& box, Shoe& shoe, Vector3 player, std::vector<Shoe>& carried, float& fallSpeed)
 {
     float distance = Vector3Distance(box, player);
 
     if (distance < CATCH_DISTANCE)
     {
+        fallSpeed += BOX_SPEED_UP;
+
+        if (fallSpeed > BOX_MAX_SPEED)
+        {
+            fallSpeed = BOX_MAX_SPEED;
+        }
+
         carried.push_back(shoe);
         ResetBox(box, shoe);
     }
@@ -351,7 +360,7 @@ void UpdateDust(std::vector<Puff>& puffs, float deltaTime)
     }
 }
 
-void ResetGame(int& misses, int& money, std::vector<Shoe>& carried, Vector3& box, Shoe& shoe, Vector3& position, Vector3& velocity)
+void ResetGame(int& misses, int& money, std::vector<Shoe>& carried, Vector3& box, Shoe& shoe, Vector3& position, Vector3& velocity, float& fallSpeed)
 {
     misses = 0;
     money = 0;
@@ -359,6 +368,7 @@ void ResetGame(int& misses, int& money, std::vector<Shoe>& carried, Vector3& box
     position.x = 0;
     position.z = 0;
     velocity = { 0.0f, 0.0f, 0.0f };
+    fallSpeed = BOX_FALL_SPEED;
     ResetBox(box, shoe);
 }
 
@@ -390,6 +400,7 @@ int main()
     Vector3 velocity = { 0.0f, 0.0f, 0.0f };
     std::vector<Puff> puffs;
     int misses = 0;
+    float fallSpeed = BOX_FALL_SPEED;
 
     while (!WindowShouldClose())
     {
@@ -406,15 +417,15 @@ int main()
             UpdateDust(puffs, deltaTime);
             UpdateFacing(facing, direction);
             UpdateRunTime(runTime, direction, deltaTime);
-            UpdateBox(boxPosition, boxShoe, misses, deltaTime);
-            CheckCatch(boxPosition, boxShoe, playerPosition, carried);
+            UpdateBox(boxPosition, boxShoe, misses, deltaTime, fallSpeed);
+            CheckCatch(boxPosition, boxShoe, playerPosition, carried, fallSpeed);
             CheckSell(playerPosition, carried, money);
             FollowPlayer(camera, playerPosition);
         }
 
         if (gameOver && IsKeyPressed(KEY_R))
         {
-            ResetGame(misses, money, carried, boxPosition, boxShoe, playerPosition, velocity);
+            ResetGame(misses, money, carried, boxPosition, boxShoe, playerPosition, velocity, fallSpeed);
         }
 
         BeginDrawing();
