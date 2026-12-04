@@ -123,6 +123,14 @@ const int MONEY_Y = 255;
 const int GAMEOVER_Y = 355;
 const int PRESSR_Y = 455;
 
+// ----- Start screen -----
+const int TITLE_Y = 160;
+const int TITLE_SIZE = 200;
+const int PRESS_START_Y = 460;
+const int PRESS_START_SIZE = 100;
+const int TITLE_BOUNCE = 10;
+const float TITLE_SPEED = 3.0f;
+
 Vector3 ReadDirection()
 {
     Vector3 direction = { 0.0f, 0.0f, 0.0f };
@@ -402,13 +410,19 @@ int main()
     std::vector<Puff> puffs;
     int misses = 0;
     float fallSpeed = BOX_FALL_SPEED;
+    bool started = false;
 
     while (!WindowShouldClose())
     {
         float deltaTime = GetFrameTime();
         bool gameOver = misses >= MAX_MISSES;
 
-        if (!gameOver)
+        if (!started && IsKeyPressed(KEY_ENTER))
+        {
+            started = true;
+        }
+
+        if (started && !gameOver)
         {
             Vector3 direction = ReadDirection();
             float speed = ReadSpeed();
@@ -440,12 +454,19 @@ int main()
         DrawCube(boxPosition, BOX_SIZE, BOX_SIZE, BOX_SIZE, boxShoe.color);
         EndMode3D();
 
-        if (!gameOver)
+        if (started && !gameOver)
         {
             DrawText(TextFormat("Boxes: %i", (int)carried.size()), 20, 20, 40, BLUE);
             DrawText(TextFormat("Money: %i", money), 20, 70, 40, GREEN);
             DrawText(TextFormat("Misses: %i / %i", misses, MAX_MISSES), 20, 120, 40, RED);
             DrawText(TextFormat("%s %i", boxShoe.name, boxShoe.price), 20, BOXFALLING_HEIGHT, BOXFALLING_SIZE, boxShoe.color);
+        }
+
+        if (!started)
+        {
+            int bounce = (int)(sinf((float)GetTime() * TITLE_SPEED) * TITLE_BOUNCE);
+            DrawCentered("DROP DAY", TITLE_Y + bounce, TITLE_SIZE, PURPLE);
+            DrawCentered("Press ENTER to start", PRESS_START_Y + bounce, PRESS_START_SIZE, GOLD);
         }
 
         if (gameOver)

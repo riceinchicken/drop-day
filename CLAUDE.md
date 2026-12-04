@@ -136,6 +136,7 @@ Last update: 2026-12-04.
 24. The falling shoe's name and price on screen.
 25. Boxes fall faster with every catch (`fallSpeed`, `BOX_SPEED_UP`, capped at `BOX_MAX_SPEED`).
 26. Typed by Otto with Claude's hints (2026-12-04): two new shoes (Karhu, Futures). He found the bug that the hand-typed `SHOE_MODEL_COUNT` hid the 7th shoe, then turned `SHOE_MODELS` into a `std::vector<Shoe>` and used `.size()` in `PickShoe`. Mini-boss answered: with `.size()` you never have to change the number yourself.
+27. Typed by Otto with Claude's hints (2026-12-04): a start screen. `bool started` in State, Enter starts the game (checked at the top of the loop with the other input, moved there after two hints), gameplay and HUD run only when `started && !gameOver`, and a bouncing title (`sinf(GetTime())`, the bonus quest) drawn with `DrawCentered`. Claude renamed his `TITLE_Y2` / `TITLE_SIZE2` constants at the save point. Mini-boss answered: the box doesn't fall on the title screen because the update `if` only runs when `started` is true.
 
 The school's example entry (catcher, falling objects, catch detection, score, misses, game over, restart) is now covered. `Shoe` and `Puff` with `std::vector` are the meaningful structs and collections.
 
@@ -147,7 +148,7 @@ The school's example entry (catcher, falling objects, catch detection, score, mi
 - Ask Otto whether he can still explain Levels 11 to 25, line by line. The interview is about his own code.
 
 **Next**
-Pick Level 27 with Otto from the ideas below or the open points above.
+Pick Level 28 with Otto from the ideas below or the open points above.
 
 **Ideas for later levels** (pick with Otto, one at a time)
 - A miss makes him drop the stack.
@@ -155,7 +156,7 @@ Pick Level 27 with Otto from the ideas below or the open points above.
 - Move the drawing lines out of `main` into functions ("not my job").
 - His own brand name on the title and a logo built from cubes.
 - Pieces of clothing that appear as the money grows.
-- A start screen before the first drop.
+- How-to-play lines on the start screen (arrows, Shift, sell at the shop).
 
 **Before handing in**
 - A few "why" comments written by Otto.
