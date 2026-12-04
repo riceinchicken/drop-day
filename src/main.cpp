@@ -66,6 +66,8 @@ const float BOX_FALL_SPEED = 5.0f;
 const int BOX_RANGE = 8;
 const float SHADOW_RADIUS = 0.5f;
 const float SHADOW_HEIGHT = 0.02f;
+const int BOXFALLING_HEIGHT = 160;
+const int BOXFALLING_SIZE = 40;
 
 // ----- Catch -----
 const float CATCH_DISTANCE = 1.0f;
@@ -431,6 +433,7 @@ int main()
             DrawText(TextFormat("Boxes: %i", (int)carried.size()), 20, 20, 40, BLUE);
             DrawText(TextFormat("Money: %i", money), 20, 70, 40, GREEN);
             DrawText(TextFormat("Misses: %i / %i", misses, MAX_MISSES), 20, 120, 40, RED);
+            DrawText(TextFormat("%s %i", boxShoe.name, boxShoe.price), 20, BOXFALLING_HEIGHT, BOXFALLING_SIZE, boxShoe.color);
         }
 
         if (gameOver)
