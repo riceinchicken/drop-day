@@ -135,19 +135,19 @@ Last update: 2026-12-04.
 23. Centred game over texts (`DrawCentered` with `MeasureText`).
 24. The falling shoe's name and price on screen.
 25. Boxes fall faster with every catch (`fallSpeed`, `BOX_SPEED_UP`, capped at `BOX_MAX_SPEED`).
+26. Typed by Otto with Claude's hints (2026-12-04): two new shoes (Karhu, Futures). He found the bug that the hand-typed `SHOE_MODEL_COUNT` hid the 7th shoe, then turned `SHOE_MODELS` into a `std::vector<Shoe>` and used `.size()` in `PickShoe`. Mini-boss answered: with `.size()` you never have to change the number yourself.
 
 The school's example entry (catcher, falling objects, catch detection, score, misses, game over, restart) is now covered. `Shoe` and `Puff` with `std::vector` are the meaningful structs and collections.
 
 **Open points seen in the code on 2026-12-04** (bring up as hints, one at a time, not all at once)
-- **Real names in `SHOE_MODELS`.** Some shoe names point at real brands, products or artists (for example "YE BAPESTA", "Tabi"). Section 5 says: no real artists, brand names or logos. Otto should invent his own names. Raise this with him first.
+- **Real names in `SHOE_MODELS`.** Some shoe names point at real brands, products or artists (for example "YE BAPESTA", "Tabi", "Karhu"). Section 5 says: no real artists, brand names or logos. On 2026-12-04 Otto first said it doesn't matter because he isn't releasing the game. Claude explained that BUas reviewers read it and that "ownership" is judged. Otto chose to **change the names later**. Bring it up again only before handing in, not every Level.
 - Loose numbers in `main`: the shadow's `16`, and the `DrawText` places and sizes (`20, 20, 40`, `70`, `120`). They should become named constants.
-- `SHOE_MODEL_COUNT = 6` is typed by hand. It breaks if he adds a shoe and forgets to change it.
 - `UpdateDust` removes at most one old puff per frame.
 - The drawing lines still sit in `main` ("not my job").
 - Ask Otto whether he can still explain Levels 11 to 25, line by line. The interview is about his own code.
 
 **Next**
-Pick the next Level with Otto. Good first choice: his own shoe names (the open point above), because it is fun and fixes a rule problem.
+Pick Level 27 with Otto from the ideas below or the open points above.
 
 **Ideas for later levels** (pick with Otto, one at a time)
 - A miss makes him drop the stack.

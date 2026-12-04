@@ -82,15 +82,16 @@ struct Shoe
     int price;
 };
 
-const Shoe SHOE_MODELS[] = {
+const std::vector<Shoe> SHOE_MODELS = {
     { "Tabi", BLACK, 1022 },
     { "Gats", WHITE, 720 },
     { "Ramone", LIGHTGRAY, 703 },
     { "Strike Boots", BROWN, 995 },
     { "Krueger", RED, 36045 },
     { "YE BAPESTA", PINK, 2665 },
+    { "Karhu", BEIGE, 107 },
+    { "Futures", GRAY, 440 },
 };
-const int SHOE_MODEL_COUNT = 6;
 
 // ----- Dust -----
 struct Puff
@@ -200,7 +201,7 @@ void MovePlayer(Vector3& position, Vector3& velocity, float deltaTime)
 
 Shoe PickShoe()
 {
-    int number = GetRandomValue(0, SHOE_MODEL_COUNT - 1);
+    int number = GetRandomValue(0, (int)SHOE_MODELS.size() - 1);
     return SHOE_MODELS[number];
 }
 
