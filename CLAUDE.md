@@ -137,6 +137,7 @@ Last update: 2026-12-04.
 25. Boxes fall faster with every catch (`fallSpeed`, `BOX_SPEED_UP`, capped at `BOX_MAX_SPEED`).
 26. Typed by Otto with Claude's hints (2026-12-04): two new shoes (Karhu, Futures). He found the bug that the hand-typed `SHOE_MODEL_COUNT` hid the 7th shoe, then turned `SHOE_MODELS` into a `std::vector<Shoe>` and used `.size()` in `PickShoe`. Mini-boss answered: with `.size()` you never have to change the number yourself.
 27. Typed by Otto with Claude's hints (2026-12-04): a start screen. `bool started` in State, Enter starts the game (checked at the top of the loop with the other input, moved there after two hints), gameplay and HUD run only when `started && !gameOver`, and a bouncing title (`sinf(GetTime())`, the bonus quest) drawn with `DrawCentered`. Claude renamed his `TITLE_Y2` / `TITLE_SIZE2` constants at the save point. Mini-boss answered: the box doesn't fall on the title screen because the update `if` only runs when `started` is true.
+28. Typed by Otto with Claude's hints (2026-12-04): how-to-play lines on the start screen. His own tips in `const std::vector<const char*> HOW_TO_PLAY`, drawn with a `for` loop (`HOWTO_Y + i * HOWTO_GAP`) and `DrawCentered`. Bug he hit: a missing `,` glued two tips into one line that ran off the screen (C++ joins string literals that sit next to each other). Good "difficult bug" story. Mini-boss answered: the loop means you don't write `DrawCentered` for every line, and a new tip needs no new code.
 
 The school's example entry (catcher, falling objects, catch detection, score, misses, game over, restart) is now covered. `Shoe` and `Puff` with `std::vector` are the meaningful structs and collections.
 
@@ -148,7 +149,7 @@ The school's example entry (catcher, falling objects, catch detection, score, mi
 - Ask Otto whether he can still explain Levels 11 to 25, line by line. The interview is about his own code.
 
 **Next**
-Pick Level 28 with Otto from the ideas below or the open points above.
+Pick Level 29 with Otto from the ideas below or the open points above.
 
 **Ideas for later levels** (pick with Otto, one at a time)
 - A miss makes him drop the stack.
@@ -156,8 +157,6 @@ Pick Level 28 with Otto from the ideas below or the open points above.
 - Move the drawing lines out of `main` into functions ("not my job").
 - His own brand name on the title and a logo built from cubes.
 - Pieces of clothing that appear as the money grows.
-- How-to-play lines on the start screen (arrows, Shift, sell at the shop).
-
 **Before handing in**
 - A few "why" comments written by Otto.
 - `readme.txt` written by Otto in English (name, how to play, keys, credits for raylib, how AI was used).

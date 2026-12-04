@@ -131,6 +131,18 @@ const int PRESS_START_SIZE = 100;
 const int TITLE_BOUNCE = 10;
 const float TITLE_SPEED = 3.0f;
 
+// ----- How to play -----
+const int HOWTO_Y = 580;
+const int HOWTO_SIZE = 30;
+const int HOWTO_GAP = 35;
+
+const std::vector<const char*> HOW_TO_PLAY = {
+    "MOVE AROUND BY USING THE ARROW KEYS!",
+    "PRESS SHIFT TO SPRINT!",
+    "SELL YOUR COLLECTED SHOES!",
+    "THE PLAYER GLIDES IF YOU LET GO WHILE SPRINTING",
+};
+
 Vector3 ReadDirection()
 {
     Vector3 direction = { 0.0f, 0.0f, 0.0f };
@@ -467,6 +479,12 @@ int main()
             int bounce = (int)(sinf((float)GetTime() * TITLE_SPEED) * TITLE_BOUNCE);
             DrawCentered("DROP DAY", TITLE_Y + bounce, TITLE_SIZE, PURPLE);
             DrawCentered("Press ENTER to start", PRESS_START_Y + bounce, PRESS_START_SIZE, GOLD);
+
+            for (int i = 0; i < (int)HOW_TO_PLAY.size(); i++)
+            {
+                int y = HOWTO_Y + i * HOWTO_GAP;
+                DrawCentered(HOW_TO_PLAY[i], y, HOWTO_SIZE, GREEN);
+            }
         }
 
         if (gameOver)
