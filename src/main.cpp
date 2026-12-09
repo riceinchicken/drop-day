@@ -44,6 +44,7 @@ const float LEG_LIFT = 0.11f;
 const Color LEG_COLOR = BEIGE;
 const Color FOOT_COLOR = WHITE;
 const float LEG_RATE = 30.0f;
+const float LEG_PART = 0.260f;
 
 // ----- Head -----
 const Vector3 HEAD_POSITION = { 0.0f, 1.4f, 0.0f };
@@ -356,10 +357,27 @@ Vector3 FootPlace(Vector3 hip, float angle)
     return { hip.x, y, z };
 }
 
+Vector3 KneePlace(Vector3 hip, Vector3 foot)
+{
+    Vector3 middle = Vector3Lerp(hip, foot, 0.5f);
+    float half = Vector3Distance(hip, foot) / 2.0f;
+    float bend = 0.0f;
+
+    if (half < LEG_PART)
+    {
+        bend = sqrtf(LEG_PART * LEG_PART - half * half);
+    }
+
+    Vector3 forward = Vector3Normalize({ 0.0f, foot.z - hip.z, hip.y - foot.y });
+    return Vector3Add(middle, Vector3Scale(forward, bend));
+}
+
 void DrawLeg(Vector3 hip, float angle)
 {
     Vector3 foot = FootPlace(hip, angle);
-    Pill(hip, foot, LEG_RADIUS, LEG_COLOR);
+    Vector3 knee = KneePlace(hip, foot);
+    Pill(hip, knee, LEG_RADIUS, LEG_COLOR);
+    Pill(knee, foot, LEG_RADIUS, LEG_COLOR);
     Ball(foot, FOOT_RADIUS, FOOT_COLOR);
 }
 
