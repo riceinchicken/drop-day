@@ -43,6 +43,7 @@ const float LEG_STRIDE = 0.35f;
 const float LEG_LIFT = 0.11f;
 const Color LEG_COLOR = BLACK;
 const Color FOOT_COLOR = WHITE;
+const float LEG_RATE = 30.0f;
 
 // ----- Head -----
 const Vector3 HEAD_POSITION = { 0.0f, 1.4f, 0.0f };
@@ -369,7 +370,7 @@ void DrawShadow()
     DrawCylinder({ 0.0f, 0.0f, 0.0f }, PLAYERSHDW_RADIUS, PLAYERSHDW_RADIUS, SHADOW_HEIGHT, ROUND_SLICES, BLACK);
 }
 
-void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing)
+void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing, float runTime)
 {
     rlPushMatrix();
     rlTranslatef(position.x, 0.0f, position.z);
@@ -381,7 +382,7 @@ void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing)
     DrawEyes();
     DrawMouth();
     DrawShadow();
-    DrawLegs(0.0f);
+    DrawLegs(runTime * LEG_RATE);
 
     rlPopMatrix();
 }
@@ -454,6 +455,18 @@ void DrawCentered(const char* text, int y, int size, Color color)
     DrawText(text, x, y, size, color);
 }
 
+void UpdateRunTime(float& runTime, Vector3 direction, float deltaTime)
+{
+    if (direction.x != 0.0f || direction.z != 0.0f)
+    {
+        runTime += deltaTime;
+    }
+    else
+    {
+        runTime = 0.0f;
+    }
+}
+
 int main()
 {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Drop Day");
@@ -476,6 +489,7 @@ int main()
     int misses = 0;
     float fallSpeed = BOX_FALL_SPEED;
     bool started = false;
+    float runTime = 0.0f;
 
     while (!WindowShouldClose())
     {
@@ -496,6 +510,7 @@ int main()
             AddDust(puffs, playerPosition, direction, velocity);
             UpdateDust(puffs, deltaTime);
             UpdateFacing(facing, direction);
+            UpdateRunTime(runTime, direction, deltaTime);
             UpdateBox(boxPosition, boxShoe, misses, deltaTime, fallSpeed);
             CheckCatch(boxPosition, boxShoe, playerPosition, carried, fallSpeed);
             CheckSell(playerPosition, carried, money);
@@ -514,7 +529,7 @@ int main()
         DrawCubeV(SHOP_PLACE, SHOP_SIZE, DARKPURPLE);
         DrawCylinder({ boxPosition.x, 0.0f, boxPosition.z }, SHADOW_RADIUS, SHADOW_RADIUS, SHADOW_HEIGHT, 16, BLACK);
         DrawDust(puffs);
-        DrawPlayer(playerPosition, carried, facing);
+        DrawPlayer(playerPosition, carried, facing, runTime);
         DrawCube(boxPosition, BOX_SIZE, BOX_SIZE, BOX_SIZE, boxShoe.color);
         EndMode3D();
 
