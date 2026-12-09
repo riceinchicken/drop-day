@@ -33,6 +33,17 @@ const Vector3 BODY_TOP = { 0.0f, 1.0f, 0.0f };
 const float BODY_RADIUS = 0.2f;
 const Color BODY_COLOR = RED;
 
+// ----- Legs -----
+const Vector3 LEFT_HIP = { -0.1f, 0.65f, 0.0f };
+const Vector3 RIGHT_HIP = { 0.1f, 0.65f, 0.0f };
+const float LEG_RADIUS = 0.04f;
+const float FOOT_RADIUS = 0.09f;
+const float FOOT_HEIGHT = 0.2f;
+const float LEG_STRIDE = 0.35f;
+const float LEG_LIFT = 0.11f;
+const Color LEG_COLOR = BLACK;
+const Color FOOT_COLOR = WHITE;
+
 // ----- Head -----
 const Vector3 HEAD_POSITION = { 0.0f, 1.4f, 0.0f };
 const float HEAD_RADIUS = 0.3f;
@@ -306,6 +317,26 @@ void DrawBody()
     DrawCapsule(BODY_BOTTOM, BODY_TOP, BODY_RADIUS, ROUND_SLICES, ROUND_RINGS, BODY_COLOR);
 }
 
+Vector3 FootPlace(Vector3 hip, float angle)
+{
+    float z = sinf(angle) * LEG_STRIDE;
+    float y = FOOT_HEIGHT + sinf(angle * 2.0f) * LEG_LIFT;
+    return { hip.x, y, z };
+}
+
+void DrawLeg(Vector3 hip, float angle)
+{
+    Vector3 foot = FootPlace(hip, angle);
+    DrawCapsule(hip, foot, LEG_RADIUS, ROUND_SLICES, ROUND_RINGS, LEG_COLOR);
+    DrawSphere(foot, FOOT_RADIUS, FOOT_COLOR);
+}
+
+void DrawLegs(float angle)
+{
+    DrawLeg(LEFT_HIP, angle);
+    DrawLeg(RIGHT_HIP, angle + PI);
+}
+
 void DrawHead()
 {
     DrawSphere(HEAD_POSITION, HEAD_RADIUS, HEAD_COLOR);
@@ -350,6 +381,7 @@ void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing)
     DrawEyes();
     DrawMouth();
     DrawShadow();
+    DrawLegs(0.0f);
 
     rlPopMatrix();
 }
