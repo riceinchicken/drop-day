@@ -87,6 +87,10 @@ const float LEAN_HEIGHT = 0.65f;
 const float SPRINT_LEAN = 22.0f;
 const float SKID_LEAN = -15.0f;
 
+// ----- Trail -----
+const int TRAIL_GHOSTS = 8;
+const float TRAIL_GAP = 0.35f;
+
 // ----- Stack -----
 const float STACK_BOX_SIZE = 0.35f;
 const float STACK_BOTTOM = 0.75f;
@@ -403,6 +407,16 @@ void DrawLeg(Vector3 hip, Vector3 foot)
     Ball(foot, FOOT_RADIUS, FOOT_COLOR);
 }
 
+void DrawTrail(Vector3 hip, float angle)
+{
+    for (int i = 1; i <= TRAIL_GHOSTS; i++)
+    {
+        float strength = 1.0f - (float)i / (TRAIL_GHOSTS + 1);
+        Vector3 ghost = SprintPlace(hip, angle - i * TRAIL_GAP);
+        DrawSphere(ghost, FOOT_RADIUS * strength, Fade(FOOT_COLOR, strength));
+    }
+}
+
 void DrawLegs(float runTime, bool sprinting)
 {
     if (runTime == 0.0f)
@@ -415,6 +429,8 @@ void DrawLegs(float runTime, bool sprinting)
         float angle = runTime * LEG_RATE;
         DrawLeg(LEFT_HIP, SprintPlace(LEFT_HIP, angle));
         DrawLeg(RIGHT_HIP, SprintPlace(RIGHT_HIP, angle + PI));
+        DrawTrail(LEFT_HIP, angle);
+        DrawTrail(RIGHT_HIP, angle + PI);
     }
     else
     {
