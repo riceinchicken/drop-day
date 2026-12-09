@@ -33,6 +33,17 @@ const Vector3 BODY_TOP = { 0.0f, 1.0f, 0.0f };
 const float BODY_RADIUS = 0.2f;
 const Color BODY_COLOR = RED;
 
+// ----- Arms -----
+const Vector3 LEFT_SHOULDER = { -0.24f, 1.0f, 0.0f };
+const Vector3 RIGHT_SHOULDER = { 0.24f, 1.0f, 0.0f };
+const float ARM_RADIUS = 0.035f;
+const float HAND_RADIUS = 0.06f;
+const float ARM_LENGTH = 0.38f;
+const float CARRY_HEIGHT = 0.6f;
+const Color ARM_COLOR = BEIGE;
+const Color HAND_COLOR = BEIGE;
+const float ARM_PART = 0.21f;
+
 // ----- Legs -----
 const Vector3 LEFT_HIP = { -0.1f, 0.65f, 0.0f };
 const Vector3 RIGHT_HIP = { 0.1f, 0.65f, 0.0f };
@@ -399,12 +410,59 @@ Vector3 KneePlace(Vector3 hip, Vector3 foot)
     return Vector3Add(middle, Vector3Scale(forward, bend));
 }
 
+Vector3 HangHand(Vector3 shoulder)
+{
+    return { shoulder.x, shoulder.y - ARM_LENGTH, 0.0f };
+}
+
+Vector3 CarryHand(Vector3 shoulder)
+{
+    return { shoulder.x, CARRY_HEIGHT, STACK_FRONT };
+}
+
+Vector3 ElbowPlace(Vector3 shoulder, Vector3 hand)
+{
+    Vector3 middle = Vector3Lerp(shoulder, hand, 0.5f);
+    float half = Vector3Distance(shoulder, hand) / 2.0f;
+    float bend = 0.0f;
+
+    if (half < ARM_PART)
+    {
+        bend = sqrtf(ARM_PART * ARM_PART - half * half);
+    }
+
+    Vector3 backward = Vector3Normalize({ 0.0f, shoulder.z - hand.z, hand.y - shoulder.y });
+    return Vector3Add(middle, Vector3Scale(backward, bend));
+}
+
 void DrawLeg(Vector3 hip, Vector3 foot)
 {
     Vector3 knee = KneePlace(hip, foot);
     Pill(hip, knee, LEG_RADIUS, LEG_COLOR);
     Pill(knee, foot, LEG_RADIUS, LEG_COLOR);
     Ball(foot, FOOT_RADIUS, FOOT_COLOR);
+}
+
+void DrawArm(Vector3 shoulder, Vector3 hand)
+{
+    Vector3 elbow = ElbowPlace(shoulder, hand);
+    Pill(shoulder, elbow, ARM_RADIUS, ARM_COLOR);
+    Pill(elbow, hand, ARM_RADIUS, ARM_COLOR);
+    Ball(hand, HAND_RADIUS, HAND_COLOR);
+}
+
+void DrawArms(bool carrying)
+{
+    if (carrying)
+    {
+        DrawArm(LEFT_SHOULDER, CarryHand(LEFT_SHOULDER));
+        DrawArm(RIGHT_SHOULDER, CarryHand(RIGHT_SHOULDER));
+    }
+    else
+    {
+        DrawArm(LEFT_SHOULDER, HangHand(LEFT_SHOULDER));
+        DrawArm(RIGHT_SHOULDER, HangHand(RIGHT_SHOULDER));
+    }
 }
 
 void DrawTrail(Vector3 hip, float angle)
@@ -499,6 +557,7 @@ void DrawUpperBody(std::vector<Shoe>& carried, float lean)
     DrawHead();
     DrawEyes();
     DrawMouth();
+    DrawArms(!carried.empty());
 
     rlPopMatrix();
 }
