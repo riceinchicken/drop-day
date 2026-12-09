@@ -23,6 +23,32 @@ const float PLAYER_ACCELERATION = 30.0f;
 const float PLAYER_FRICTION = 8.0f;
 const float SPRINT_SPEED = 10.0f;
 
+// ----- Round -----
+const int ROUND_SLICES = 12;
+const int ROUND_RINGS = 6;
+
+// ----- Body -----
+const Vector3 BODY_BOTTOM = { 0.0f, 0.8f, 0.0f };
+const Vector3 BODY_TOP = { 0.0f, 1.0f, 0.0f };
+const float BODY_RADIUS = 0.2f;
+const Color BODY_COLOR = RED;
+
+// ----- Head -----
+const Vector3 HEAD_POSITION = { 0.0f, 1.4f, 0.0f };
+const float HEAD_RADIUS = 0.3f;
+const Color HEAD_COLOR = BEIGE;
+
+// ----- Eyes -----
+const Vector3 LEYE_LOCATION = { -0.1f, 1.5f, 0.2f };
+const Vector3 REYE_LOCATION = { 0.1f, 1.5f, 0.2f };
+const float EYES_SIZE = 0.1f;
+const Color EYES_COLOR = BLACK;
+
+// ----- Mouth -----
+const Vector3 MOUTH_LOCATION = { 0.0f, 1.3f, 0.2f };
+const float MOUTH_SIZE = 0.1f;
+const Color MOUTH_COLOR = BLACK;
+
 // ----- Stack -----
 const float STACK_BOX_SIZE = 0.35f;
 const float STACK_BOTTOM = 0.75f;
@@ -264,6 +290,27 @@ void DrawStack(std::vector<Shoe>& carried)
     }
 }
 
+void DrawBody()
+{
+    DrawCapsule(BODY_BOTTOM, BODY_TOP, BODY_RADIUS, ROUND_SLICES, ROUND_RINGS, BODY_COLOR);
+}
+
+void DrawHead()
+{
+    DrawSphere(HEAD_POSITION, HEAD_RADIUS, HEAD_COLOR);
+}
+
+void DrawEyes()
+{
+    DrawSphere(LEYE_LOCATION, EYES_SIZE, EYES_COLOR);
+    DrawSphere(REYE_LOCATION, EYES_SIZE, EYES_COLOR);
+}
+
+void DrawMouth()
+{
+    DrawSphere(MOUTH_LOCATION, MOUTH_SIZE, MOUTH_COLOR);
+}
+
 void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing)
 {
     rlPushMatrix();
@@ -271,6 +318,10 @@ void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing)
     rlRotatef(facing, 0.0f, 1.0f, 0.0f);
 
     DrawStack(carried);
+    DrawBody();
+    DrawHead();
+    DrawEyes();
+    DrawMouth();
 
     rlPopMatrix();
 }
