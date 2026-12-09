@@ -43,6 +43,8 @@ const float CARRY_HEIGHT = 0.6f;
 const Color ARM_COLOR = BEIGE;
 const Color HAND_COLOR = BEIGE;
 const float ARM_PART = 0.21f;
+const float ARM_SWING = 0.7f;
+const float ARM_BACK_DROP = 0.12f;
 
 // ----- Legs -----
 const Vector3 LEFT_HIP = { -0.1f, 0.65f, 0.0f };
@@ -420,6 +422,19 @@ Vector3 CarryHand(Vector3 shoulder)
     return { shoulder.x, CARRY_HEIGHT, STACK_FRONT };
 }
 
+Vector3 SwingHand(Vector3 shoulder, float angle)
+{
+    float swing = sinf(angle) * ARM_SWING;
+    float y = shoulder.y - cosf(swing) * ARM_LENGTH;
+    float z = sinf(swing) * ARM_LENGTH;
+    return { shoulder.x, y, z };
+}
+
+Vector3 BackHand(Vector3 shoulder)
+{
+    return { shoulder.x, shoulder.y - ARM_BACK_DROP, -ARM_LENGTH };
+}
+
 Vector3 ElbowPlace(Vector3 shoulder, Vector3 hand)
 {
     Vector3 middle = Vector3Lerp(shoulder, hand, 0.5f);
@@ -451,17 +466,28 @@ void DrawArm(Vector3 shoulder, Vector3 hand)
     Ball(hand, HAND_RADIUS, HAND_COLOR);
 }
 
-void DrawArms(bool carrying)
+void DrawArms(float runTime, bool sprinting, bool carrying)
 {
     if (carrying)
     {
         DrawArm(LEFT_SHOULDER, CarryHand(LEFT_SHOULDER));
         DrawArm(RIGHT_SHOULDER, CarryHand(RIGHT_SHOULDER));
     }
-    else
+    else if (runTime == 0.0f)
     {
         DrawArm(LEFT_SHOULDER, HangHand(LEFT_SHOULDER));
         DrawArm(RIGHT_SHOULDER, HangHand(RIGHT_SHOULDER));
+    }
+    else if (sprinting)
+    {
+        DrawArm(LEFT_SHOULDER, BackHand(LEFT_SHOULDER));
+        DrawArm(RIGHT_SHOULDER, BackHand(RIGHT_SHOULDER));
+    }
+    else
+    {
+        float angle = runTime * WALK_RATE;
+        DrawArm(LEFT_SHOULDER, SwingHand(LEFT_SHOULDER, angle + PI));
+        DrawArm(RIGHT_SHOULDER, SwingHand(RIGHT_SHOULDER, angle));
     }
 }
 
@@ -545,8 +571,10 @@ float LeanAngle(float runTime, bool sprinting)
     return SPRINT_LEAN;
 }
 
-void DrawUpperBody(std::vector<Shoe>& carried, float lean)
+void DrawUpperBody(std::vector<Shoe>& carried, float runTime, bool sprinting)
 {
+    float lean = LeanAngle(runTime, sprinting);
+
     rlPushMatrix();
     rlTranslatef(0.0f, LEAN_HEIGHT, 0.0f);
     rlRotatef(lean, -1.0f, 0.0f, 0.0f);
@@ -557,7 +585,7 @@ void DrawUpperBody(std::vector<Shoe>& carried, float lean)
     DrawHead();
     DrawEyes();
     DrawMouth();
-    DrawArms(!carried.empty());
+    DrawArms(runTime, sprinting, !carried.empty());
 
     rlPopMatrix();
 }
@@ -568,7 +596,7 @@ void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing, floa
     rlTranslatef(position.x, 0.0f, position.z);
     rlRotatef(facing, 0.0f, 1.0f, 0.0f);
 
-    DrawUpperBody(carried, LeanAngle(runTime, sprinting));
+    DrawUpperBody(carried, runTime, sprinting);
     DrawShadow();
     DrawLegs(runTime, sprinting);
 
