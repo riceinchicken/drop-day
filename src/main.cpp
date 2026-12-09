@@ -41,7 +41,7 @@ const float FOOT_RADIUS = 0.09f;
 const float FOOT_HEIGHT = 0.2f;
 const float LEG_STRIDE = 0.35f;
 const float LEG_LIFT = 0.11f;
-const Color LEG_COLOR = BLACK;
+const Color LEG_COLOR = BEIGE;
 const Color FOOT_COLOR = WHITE;
 const float LEG_RATE = 30.0f;
 
@@ -71,6 +71,9 @@ const Color MOUTH_COLOR = BLACK;
 
 // ----- Shadow -----
 const float PLAYERSHDW_RADIUS = 0.3f;
+
+// ----- Outline -----
+const float OUTLINE = 0.02f;
 
 // ----- Stack -----
 const float STACK_BOX_SIZE = 0.35f;
@@ -301,6 +304,34 @@ void FollowPlayer(Camera3D& camera, Vector3 player)
     camera.position = Vector3Add(CAMERA_OFFSET, player);
 }
 
+void BeginOutline()
+{
+    rlDrawRenderBatchActive();
+    rlSetCullFace(RL_CULL_FACE_FRONT);
+}
+
+void EndOutline()
+{
+    rlDrawRenderBatchActive();
+    rlSetCullFace(RL_CULL_FACE_BACK);
+}
+
+void Ball(Vector3 place, float radius, Color color)
+{
+    DrawSphere(place, radius, color);
+    BeginOutline();
+    DrawSphere(place, radius + OUTLINE, BLACK);
+    EndOutline();
+}
+
+void Pill(Vector3 start, Vector3 end, float radius, Color color)
+{
+    DrawCapsule(start, end, radius, ROUND_SLICES, ROUND_RINGS, color);
+    BeginOutline();
+    DrawCapsule(start, end, radius + OUTLINE, ROUND_SLICES, ROUND_RINGS, BLACK);
+    EndOutline();
+}
+
 void DrawStack(std::vector<Shoe>& carried)
 {
     int count = (int)carried.size();
@@ -315,7 +346,7 @@ void DrawStack(std::vector<Shoe>& carried)
 
 void DrawBody()
 {
-    DrawCapsule(BODY_BOTTOM, BODY_TOP, BODY_RADIUS, ROUND_SLICES, ROUND_RINGS, BODY_COLOR);
+    Pill(BODY_BOTTOM, BODY_TOP, BODY_RADIUS, BODY_COLOR);
 }
 
 Vector3 FootPlace(Vector3 hip, float angle)
@@ -328,8 +359,8 @@ Vector3 FootPlace(Vector3 hip, float angle)
 void DrawLeg(Vector3 hip, float angle)
 {
     Vector3 foot = FootPlace(hip, angle);
-    DrawCapsule(hip, foot, LEG_RADIUS, ROUND_SLICES, ROUND_RINGS, LEG_COLOR);
-    DrawSphere(foot, FOOT_RADIUS, FOOT_COLOR);
+    Pill(hip, foot, LEG_RADIUS, LEG_COLOR);
+    Ball(foot, FOOT_RADIUS, FOOT_COLOR);
 }
 
 void DrawLegs(float angle)
@@ -340,13 +371,13 @@ void DrawLegs(float angle)
 
 void DrawHead()
 {
-    DrawSphere(HEAD_POSITION, HEAD_RADIUS, HEAD_COLOR);
+    Ball(HEAD_POSITION, HEAD_RADIUS, HEAD_COLOR);
 }
 
 void DrawEyes()
 {
-    DrawSphere(LEYE_LOCATION, EYES_SIZE, EYES_COLOR);
-    DrawSphere(REYE_LOCATION, EYES_SIZE, EYES_COLOR);
+    Ball(LEYE_LOCATION, EYES_SIZE, EYES_COLOR);
+    Ball(REYE_LOCATION, EYES_SIZE, EYES_COLOR);
 
     Vector3 leftPupil = { LEYE_LOCATION.x, LEYE_LOCATION.y, LEYE_LOCATION.z + PUPIL_FRONT };
     DrawSphere(leftPupil, LPUPIL_SIZE, PUPIL_COLOR);
