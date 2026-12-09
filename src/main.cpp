@@ -44,7 +44,13 @@ const float LEG_LIFT = 0.11f;
 const Color LEG_COLOR = BEIGE;
 const Color FOOT_COLOR = WHITE;
 const float LEG_RATE = 30.0f;
-const float LEG_PART = 0.260f;
+const float LEG_PART = 0.230f;
+
+// ----- Walk -----
+const float WALK_STRIDE = 0.2f;
+const float WALK_LIFT = 0.16f;
+const float WALK_FOOT = 0.1f;
+const float WALK_RATE = 10.0f;
 
 // ----- Head -----
 const Vector3 HEAD_POSITION = { 0.0f, 1.4f, 0.0f };
@@ -350,10 +356,22 @@ void DrawBody()
     Pill(BODY_BOTTOM, BODY_TOP, BODY_RADIUS, BODY_COLOR);
 }
 
-Vector3 FootPlace(Vector3 hip, float angle)
+Vector3 SprintPlace(Vector3 hip, float angle)
 {
     float z = sinf(angle) * LEG_STRIDE;
     float y = FOOT_HEIGHT + sinf(angle * 2.0f) * LEG_LIFT;
+    return { hip.x, y, z };
+}
+
+Vector3 StandPlace(Vector3 hip)
+{
+    return { hip.x, WALK_FOOT, 0.0f };
+}
+
+Vector3 WalkPlace(Vector3 hip, float angle)
+{
+    float z = sinf(angle) * WALK_STRIDE;
+    float y = WALK_FOOT + fmaxf(0.0f, cosf(angle)) * WALK_LIFT;
     return { hip.x, y, z };
 }
 
@@ -372,19 +390,27 @@ Vector3 KneePlace(Vector3 hip, Vector3 foot)
     return Vector3Add(middle, Vector3Scale(forward, bend));
 }
 
-void DrawLeg(Vector3 hip, float angle)
+void DrawLeg(Vector3 hip, Vector3 foot)
 {
-    Vector3 foot = FootPlace(hip, angle);
     Vector3 knee = KneePlace(hip, foot);
     Pill(hip, knee, LEG_RADIUS, LEG_COLOR);
     Pill(knee, foot, LEG_RADIUS, LEG_COLOR);
     Ball(foot, FOOT_RADIUS, FOOT_COLOR);
 }
 
-void DrawLegs(float angle)
+void DrawLegs(float runTime)
 {
-    DrawLeg(LEFT_HIP, angle);
-    DrawLeg(RIGHT_HIP, angle + PI);
+    if (runTime == 0.0f)
+    {
+        DrawLeg(LEFT_HIP, StandPlace(LEFT_HIP));
+        DrawLeg(RIGHT_HIP, StandPlace(RIGHT_HIP));
+    }
+    else
+    {
+        float angle = runTime * WALK_RATE;
+        DrawLeg(LEFT_HIP, WalkPlace(LEFT_HIP, angle));
+        DrawLeg(RIGHT_HIP, WalkPlace(RIGHT_HIP, angle + PI));
+    }
 }
 
 void DrawHead()
@@ -431,7 +457,7 @@ void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing, floa
     DrawEyes();
     DrawMouth();
     DrawShadow();
-    DrawLegs(runTime * LEG_RATE);
+    DrawLegs(runTime);
 
     rlPopMatrix();
 }
