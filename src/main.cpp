@@ -398,12 +398,18 @@ void DrawLeg(Vector3 hip, Vector3 foot)
     Ball(foot, FOOT_RADIUS, FOOT_COLOR);
 }
 
-void DrawLegs(float runTime)
+void DrawLegs(float runTime, bool sprinting)
 {
     if (runTime == 0.0f)
     {
         DrawLeg(LEFT_HIP, StandPlace(LEFT_HIP));
         DrawLeg(RIGHT_HIP, StandPlace(RIGHT_HIP));
+    }
+    else if (sprinting)
+    {
+        float angle = runTime * LEG_RATE;
+        DrawLeg(LEFT_HIP, SprintPlace(LEFT_HIP, angle));
+        DrawLeg(RIGHT_HIP, SprintPlace(RIGHT_HIP, angle + PI));
     }
     else
     {
@@ -445,7 +451,7 @@ void DrawShadow()
     DrawCylinder({ 0.0f, 0.0f, 0.0f }, PLAYERSHDW_RADIUS, PLAYERSHDW_RADIUS, SHADOW_HEIGHT, ROUND_SLICES, BLACK);
 }
 
-void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing, float runTime)
+void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing, float runTime, bool sprinting)
 {
     rlPushMatrix();
     rlTranslatef(position.x, 0.0f, position.z);
@@ -457,7 +463,7 @@ void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing, floa
     DrawEyes();
     DrawMouth();
     DrawShadow();
-    DrawLegs(runTime);
+    DrawLegs(runTime, sprinting);
 
     rlPopMatrix();
 }
@@ -470,10 +476,15 @@ void UpdateFacing(float& facing, Vector3 direction)
     }
 }
 
+bool IsSprinting(Vector3 velocity)
+{
+    return Vector3Length(velocity) > DUST_SPEED;
+}
+
 void AddDust(std::vector<Puff>& puffs, Vector3 player, Vector3 direction, Vector3 velocity)
 {
     float moving = Vector3Length(velocity);
-    bool sprinting = moving > DUST_SPEED;
+    bool sprinting = IsSprinting(velocity);
     bool skidding = direction.x == 0.0f && direction.z == 0.0f && moving > SKID_SPEED;
     Color color = DUST_COLOR;
 
@@ -604,7 +615,7 @@ int main()
         DrawCubeV(SHOP_PLACE, SHOP_SIZE, DARKPURPLE);
         DrawCylinder({ boxPosition.x, 0.0f, boxPosition.z }, SHADOW_RADIUS, SHADOW_RADIUS, SHADOW_HEIGHT, 16, BLACK);
         DrawDust(puffs);
-        DrawPlayer(playerPosition, carried, facing, runTime);
+        DrawPlayer(playerPosition, carried, facing, runTime, IsSprinting(velocity));
         DrawCube(boxPosition, BOX_SIZE, BOX_SIZE, BOX_SIZE, boxShoe.color);
         EndMode3D();
 
