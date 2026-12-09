@@ -82,6 +82,11 @@ const float PLAYERSHDW_RADIUS = 0.3f;
 // ----- Outline -----
 const float OUTLINE = 0.02f;
 
+// ----- Lean -----
+const float LEAN_HEIGHT = 0.65f;
+const float SPRINT_LEAN = 22.0f;
+const float SKID_LEAN = -15.0f;
+
 // ----- Stack -----
 const float STACK_BOX_SIZE = 0.35f;
 const float STACK_BOTTOM = 0.75f;
@@ -451,17 +456,44 @@ void DrawShadow()
     DrawCylinder({ 0.0f, 0.0f, 0.0f }, PLAYERSHDW_RADIUS, PLAYERSHDW_RADIUS, SHADOW_HEIGHT, ROUND_SLICES, BLACK);
 }
 
-void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing, float runTime, bool sprinting)
+float LeanAngle(float runTime, bool sprinting)
+{
+    if (!sprinting)
+    {
+        return 0.0f;
+    }
+
+    if (runTime == 0.0f)
+    {
+        return SKID_LEAN;
+    }
+
+    return SPRINT_LEAN;
+}
+
+void DrawUpperBody(std::vector<Shoe>& carried, float lean)
 {
     rlPushMatrix();
-    rlTranslatef(position.x, 0.0f, position.z);
-    rlRotatef(facing, 0.0f, 1.0f, 0.0f);
+    rlTranslatef(0.0f, LEAN_HEIGHT, 0.0f);
+    rlRotatef(lean, -1.0f, 0.0f, 0.0f);
+    rlTranslatef(0.0f, -LEAN_HEIGHT, 0.0f);
 
     DrawStack(carried);
     DrawBody();
     DrawHead();
     DrawEyes();
     DrawMouth();
+
+    rlPopMatrix();
+}
+
+void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing, float runTime, bool sprinting)
+{
+    rlPushMatrix();
+    rlTranslatef(position.x, 0.0f, position.z);
+    rlRotatef(facing, 0.0f, 1.0f, 0.0f);
+
+    DrawUpperBody(carried, LeanAngle(runTime, sprinting));
     DrawShadow();
     DrawLegs(runTime, sprinting);
 
