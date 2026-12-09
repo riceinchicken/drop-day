@@ -23,41 +23,10 @@ const float PLAYER_ACCELERATION = 30.0f;
 const float PLAYER_FRICTION = 8.0f;
 const float SPRINT_SPEED = 10.0f;
 
-// ----- Character -----
-const Vector3 HEAD_PLACE = { 0.0f, 1.075f, 0.0f };
-const float HEAD_RADIUS = 0.22f;
-const Vector3 SHADES_SIZE = { 0.4f, 0.1f, 0.05f };
-const Vector3 SHADES_PLACE = { 0.0f, 1.1f, 0.23f };
-const Vector3 BODY_BOTTOM = { 0.0f, 0.4f, 0.0f };
-const Vector3 BODY_TOP = { 0.0f, 0.5f, 0.0f };
-const float BODY_RADIUS = 0.25f;
-const Vector3 LEFT_HIP = { -0.19f, 0.3f, 0.0f };
-const Vector3 RIGHT_HIP = { 0.19f, 0.3f, 0.0f };
-const float LEG_RADIUS = 0.075f;
-const float FOOT_HEIGHT = LEG_RADIUS;
-const Vector3 LEFT_SHOULDER = { -0.25f, 0.5f, 0.1f };
-const Vector3 RIGHT_SHOULDER = { 0.25f, 0.5f, 0.1f };
-const Vector3 LEFT_HAND = { -0.3f, 0.5f, 0.3f };
-const Vector3 RIGHT_HAND = { 0.3f, 0.5f, 0.3f };
-const float ARM_RADIUS = 0.05f;
-
-// ----- Round -----
-const int ROUND_SLICES = 12;
-const int ROUND_RINGS = 6;
-
-// ----- Run -----
-const float RUN_RATE = 14.0f;
-const float RUN_SWING = 0.2f;
-const float RUN_WOBBLE = 8.0f;
-
 // ----- Stack -----
 const float STACK_BOX_SIZE = 0.35f;
 const float STACK_BOTTOM = 0.75f;
 const float STACK_FRONT = 0.4f;
-
-// ----- Lean -----
-const float LEAN_PER_BOX = 3.0f;
-const float LEAN_MAX = 30.0f;
 
 // ----- Box -----
 const float BOX_SIZE = 0.8f;
@@ -283,44 +252,9 @@ void FollowPlayer(Camera3D& camera, Vector3 player)
     camera.position = Vector3Add(CAMERA_OFFSET, player);
 }
 
-void UpdateRunTime(float& runTime, Vector3 direction, float deltaTime)
-{
-    if (direction.x != 0.0f || direction.z != 0.0f)
-    {
-        runTime += deltaTime;
-    }
-    else
-    {
-        runTime = 0.0f;
-    }
-}
-
-void DrawPlayer(Vector3 position, float runTime, std::vector<Shoe>& carried, float facing)
+void DrawStack(std::vector<Shoe>& carried)
 {
     int count = (int)carried.size();
-    float wave = sinf(runTime * RUN_RATE);
-    float swing = wave * RUN_SWING;
-    float wobble = wave * RUN_WOBBLE;
-    float lean = count * LEAN_PER_BOX;
-
-    if (lean > LEAN_MAX)
-    {
-        lean = LEAN_MAX;
-    }
-
-    rlPushMatrix();
-    rlTranslatef(position.x, 0.0f, position.z);
-    rlRotatef(facing, 0.0f, 1.0f, 0.0f);
-    rlRotatef(wobble, 0.0f, 0.0f, 1.0f);
-    rlRotatef(-lean, 1.0f, 0.0f, 0.0f);
-
-    DrawSphere(HEAD_PLACE, HEAD_RADIUS, BEIGE);
-    DrawCapsule(BODY_BOTTOM, BODY_TOP, BODY_RADIUS, ROUND_SLICES, ROUND_RINGS, BLACK);
-    DrawCapsule(LEFT_HIP, { LEFT_HIP.x, FOOT_HEIGHT, swing }, LEG_RADIUS, ROUND_SLICES, ROUND_RINGS, RED);
-    DrawCapsule(RIGHT_HIP, { RIGHT_HIP.x, FOOT_HEIGHT, -swing }, LEG_RADIUS, ROUND_SLICES, ROUND_RINGS, RED);
-    DrawCubeV(SHADES_PLACE, SHADES_SIZE, BLACK);
-    DrawCapsule(LEFT_SHOULDER, LEFT_HAND, ARM_RADIUS, ROUND_SLICES, ROUND_RINGS, BEIGE);
-    DrawCapsule(RIGHT_SHOULDER, RIGHT_HAND, ARM_RADIUS, ROUND_SLICES, ROUND_RINGS, BEIGE);
 
     for (int i = 0; i < count; i++)
     {
@@ -328,6 +262,15 @@ void DrawPlayer(Vector3 position, float runTime, std::vector<Shoe>& carried, flo
         DrawCube(place, STACK_BOX_SIZE, STACK_BOX_SIZE, STACK_BOX_SIZE, carried[i].color);
         DrawCubeWires(place, STACK_BOX_SIZE, STACK_BOX_SIZE, STACK_BOX_SIZE, BLACK);
     }
+}
+
+void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing)
+{
+    rlPushMatrix();
+    rlTranslatef(position.x, 0.0f, position.z);
+    rlRotatef(facing, 0.0f, 1.0f, 0.0f);
+
+    DrawStack(carried);
 
     rlPopMatrix();
 }
@@ -413,7 +356,6 @@ int main()
     // ----- State -----
     Vector3 boxPosition = { 0.0f, BOX_START_HEIGHT, 0.0f };
     Vector3 playerPosition = { 0.0f, PLAYER_SIZE / 2, 0.0f };
-    float runTime = 0.0f;
     int money = 0;
     Shoe boxShoe = PickShoe();
     float facing = 0.0f;
@@ -443,7 +385,6 @@ int main()
             AddDust(puffs, playerPosition, direction, velocity);
             UpdateDust(puffs, deltaTime);
             UpdateFacing(facing, direction);
-            UpdateRunTime(runTime, direction, deltaTime);
             UpdateBox(boxPosition, boxShoe, misses, deltaTime, fallSpeed);
             CheckCatch(boxPosition, boxShoe, playerPosition, carried, fallSpeed);
             CheckSell(playerPosition, carried, money);
@@ -462,7 +403,7 @@ int main()
         DrawCubeV(SHOP_PLACE, SHOP_SIZE, DARKPURPLE);
         DrawCylinder({ boxPosition.x, 0.0f, boxPosition.z }, SHADOW_RADIUS, SHADOW_RADIUS, SHADOW_HEIGHT, 16, BLACK);
         DrawDust(puffs);
-        DrawPlayer(playerPosition, runTime, carried, facing);
+        DrawPlayer(playerPosition, carried, facing);
         DrawCube(boxPosition, BOX_SIZE, BOX_SIZE, BOX_SIZE, boxShoe.color);
         EndMode3D();
 
