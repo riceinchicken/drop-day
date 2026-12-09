@@ -40,14 +40,25 @@ const Color HEAD_COLOR = BEIGE;
 
 // ----- Eyes -----
 const Vector3 LEYE_LOCATION = { -0.1f, 1.5f, 0.2f };
+const float LPUPIL_SIZE = 0.05f;
 const Vector3 REYE_LOCATION = { 0.1f, 1.5f, 0.2f };
+const float RPUPIL_SIZE = 0.07f;
+const float PUPIL_FRONT = 0.06f;
 const float EYES_SIZE = 0.1f;
-const Color EYES_COLOR = BLACK;
+const Color EYES_COLOR = WHITE;
+const Color PUPIL_COLOR = BLACK;
 
 // ----- Mouth -----
-const Vector3 MOUTH_LOCATION = { 0.0f, 1.3f, 0.2f };
-const float MOUTH_SIZE = 0.1f;
+const Vector3 MOUTH_START = { -0.14f, 1.35f, 0.3f };
+const int MOUTH_DOTS = 20;
+const float MOUTH_STEP = 0.015f;
+const float MOUTH_WAVE = 0.6f;
+const float MOUTH_HEIGHT = 0.03f;
+const float MOUTH_SIZE = 0.025f;
 const Color MOUTH_COLOR = BLACK;
+
+// ----- Shadow -----
+const float PLAYERSHDW_RADIUS = 0.3f;
 
 // ----- Stack -----
 const float STACK_BOX_SIZE = 0.35f;
@@ -304,11 +315,27 @@ void DrawEyes()
 {
     DrawSphere(LEYE_LOCATION, EYES_SIZE, EYES_COLOR);
     DrawSphere(REYE_LOCATION, EYES_SIZE, EYES_COLOR);
+
+    Vector3 leftPupil = { LEYE_LOCATION.x, LEYE_LOCATION.y, LEYE_LOCATION.z + PUPIL_FRONT };
+    DrawSphere(leftPupil, LPUPIL_SIZE, PUPIL_COLOR);
+    Vector3 rightPupil = { REYE_LOCATION.x, REYE_LOCATION.y, REYE_LOCATION.z + PUPIL_FRONT };
+    DrawSphere(rightPupil, RPUPIL_SIZE, PUPIL_COLOR);
 }
 
 void DrawMouth()
 {
-    DrawSphere(MOUTH_LOCATION, MOUTH_SIZE, MOUTH_COLOR);
+    for (int i = 0; i < MOUTH_DOTS; i++)
+    {
+        float x = MOUTH_START.x + i * MOUTH_STEP;
+        float y = MOUTH_START.y + sinf(i * -MOUTH_WAVE) * MOUTH_HEIGHT;
+        Vector3 dot = { x, y, MOUTH_START.z };
+        DrawSphere(dot, MOUTH_SIZE, MOUTH_COLOR);
+    }
+}
+
+void DrawShadow()
+{
+    DrawCylinder({ 0.0f, 0.0f, 0.0f }, PLAYERSHDW_RADIUS, PLAYERSHDW_RADIUS, SHADOW_HEIGHT, ROUND_SLICES, BLACK);
 }
 
 void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing)
@@ -322,6 +349,7 @@ void DrawPlayer(Vector3 position, std::vector<Shoe>& carried, float facing)
     DrawHead();
     DrawEyes();
     DrawMouth();
+    DrawShadow();
 
     rlPopMatrix();
 }
