@@ -111,18 +111,18 @@ const float STACK_FRONT = 0.4f;
 
 // ----- Box -----
 const float BOX_SIZE = 0.8f;
-const float BOX_START_HEIGHT = 12.0f;
-const float BOX_FALL_SPEED = 5.0f;
-const int BOX_RANGE = 8;
+const float BOX_START_HEIGHT = 14.0f;
+const float BOX_FALL_SPEED = 3.0f;
+const int BOX_RANGE = 5;
 const float SHADOW_RADIUS = 0.5f;
 const float SHADOW_HEIGHT = 0.02f;
 const int BOXFALLING_HEIGHT = 160;
 const int BOXFALLING_SIZE = 40;
-const float BOX_SPEED_UP = 0.3f;
-const float BOX_MAX_SPEED = 10.0f;
+const float BOX_SPEED_UP = 0.15f;
+const float BOX_MAX_SPEED = 7.0f;
 
 // ----- Catch -----
-const float CATCH_DISTANCE = 1.0f;
+const float CATCH_DISTANCE = 1.4f;
 
 // ----- Shoes -----
 struct Shoe
@@ -162,7 +162,7 @@ const Color DUST_COLOR = WHITE;
 const Color SMOKE_COLOR = GRAY;
 
 // ----- Misses -----
-const int MAX_MISSES = 3;
+const int MAX_MISSES = 5;
 
 // ----- Shop -----
 const Vector3 SHOP_PLACE = { 0.0f, 1.0f, 8.0f };
@@ -176,15 +176,15 @@ const int GAMEOVER_Y = 355;
 const int PRESSR_Y = 455;
 
 // ----- Start screen -----
-const int TITLE_Y = 160;
+const int TITLE_Y = 40;
 const int TITLE_SIZE = 200;
-const int PRESS_START_Y = 460;
+const int PRESS_START_Y = 300;
 const int PRESS_START_SIZE = 100;
 const int TITLE_BOUNCE = 10;
 const float TITLE_SPEED = 3.0f;
 
 // ----- How to play -----
-const int HOWTO_Y = 580;
+const int HOWTO_BOTTOM = 20;
 const int HOWTO_SIZE = 30;
 const int HOWTO_GAP = 35;
 
@@ -795,9 +795,11 @@ int main()
             DrawCentered("DROP DAY", TITLE_Y + bounce, TITLE_SIZE, PURPLE);
             DrawCentered("Press ENTER to start", PRESS_START_Y + bounce, PRESS_START_SIZE, GOLD);
 
-            for (int i = 0; i < (int)HOW_TO_PLAY.size(); i++)
+            int count = (int)HOW_TO_PLAY.size();
+
+            for (int i = 0; i < count; i++)
             {
-                int y = HOWTO_Y + i * HOWTO_GAP;
+                int y = WINDOW_HEIGHT - HOWTO_BOTTOM - (count - i) * HOWTO_GAP;
                 DrawCentered(HOW_TO_PLAY[i], y, HOWTO_SIZE, GREEN);
             }
         }
