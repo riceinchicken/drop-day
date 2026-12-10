@@ -137,10 +137,12 @@ const std::vector<Shoe> SHOE_MODELS = {
     { "Gats", WHITE, 720 },
     { "Ramone", LIGHTGRAY, 703 },
     { "Strike Boots", BROWN, 995 },
-    { "Krueger", RED, 36045 },
+    { "Krueger", GREEN, 36045 },
     { "YE BAPESTA", PINK, 2665 },
     { "Karhu", BEIGE, 107 },
     { "Futures", GRAY, 440 },
+    { "Fake Bapesta", RED, -550 },
+    { "Fake Ricks", RED, -350 }
 };
 
 // ----- Dust -----
@@ -191,7 +193,8 @@ const std::vector<const char*> HOW_TO_PLAY = {
     "PRESS SHIFT TO SPRINT!",
     "SELL YOUR COLLECTED SHOES!",
     "THE PLAYER GLIDES IF YOU LET GO WHILE SPRINTING",
-    "IF YOU MISS A BOX ALL OF YOUR CARRIED BOXES FALL"
+    "IF YOU MISS A BOX ALL OF YOUR CARRIED BOXES FALL",
+    "DONT COLLECT THE RED BOXES THEY ARE FAKE!"
 };
 
 Vector3 ReadDirection()
@@ -284,6 +287,11 @@ void ResetBox(Vector3& position, Shoe& shoe)
     shoe = PickShoe();
 }
 
+bool IsFake(Shoe shoe)
+{
+    return shoe.price < 0;
+}
+
 void DropStack(std::vector<Shoe>& carried, std::vector<Puff>& puffs, Vector3 player)
 {
     int count = (int)carried.size();
@@ -303,8 +311,12 @@ void UpdateBox(Vector3& position, Shoe& shoe, int& misses, float deltaTime, floa
 
     if (position.y < BOX_SIZE / 2)
     {
-        misses += 1;
-        DropStack(carried, puffs, player);
+        if (!IsFake(shoe))
+        {
+            DropStack(carried, puffs, player);
+            misses += 1;
+        }
+
         ResetBox(position, shoe);
     }
 }
