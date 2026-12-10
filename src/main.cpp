@@ -284,14 +284,27 @@ void ResetBox(Vector3& position, Shoe& shoe)
     shoe = PickShoe();
 }
 
-void UpdateBox(Vector3& position, Shoe& shoe, int& misses, float deltaTime, float fallSpeed, std::vector<Shoe>& carried)
+void DropStack(std::vector<Shoe>& carried, std::vector<Puff>& puffs, Vector3 player)
+{
+    int count = (int)carried.size();
+
+    for (int i = 0; i < count; i++)
+    {
+        Puff puff = { { player.x, STACK_BOTTOM + i * STACK_BOX_SIZE, player.z }, 0.0f, carried[i].color };
+        puffs.push_back(puff);
+    }
+
+    carried.clear();
+}
+
+void UpdateBox(Vector3& position, Shoe& shoe, int& misses, float deltaTime, float fallSpeed, std::vector<Shoe>& carried, std::vector<Puff>& puffs, Vector3 player)
 {
     position.y -= fallSpeed * deltaTime;
 
     if (position.y < BOX_SIZE / 2)
     {
         misses += 1;
-        carried.clear();
+        DropStack(carried, puffs, player);
         ResetBox(position, shoe);
     }
 }
@@ -653,7 +666,7 @@ void UpdateDust(std::vector<Puff>& puffs, float deltaTime)
         puffs[i].age += deltaTime;
     }
 
-    if (!puffs.empty() && puffs[0].age > PUFF_LIFE)
+    while (!puffs.empty() && puffs[0].age > PUFF_LIFE)
     {
         puffs.erase(puffs.begin());
     }
@@ -734,7 +747,7 @@ int main()
             UpdateDust(puffs, deltaTime);
             UpdateFacing(facing, direction);
             UpdateRunTime(runTime, direction, deltaTime);
-            UpdateBox(boxPosition, boxShoe, misses, deltaTime, fallSpeed, carried);
+            UpdateBox(boxPosition, boxShoe, misses, deltaTime, fallSpeed, carried, puffs, playerPosition);
             CheckCatch(boxPosition, boxShoe, playerPosition, carried, fallSpeed);
             CheckSell(playerPosition, carried, money);
             FollowPlayer(camera, playerPosition);
