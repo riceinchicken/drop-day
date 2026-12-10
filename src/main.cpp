@@ -191,6 +191,7 @@ const std::vector<const char*> HOW_TO_PLAY = {
     "PRESS SHIFT TO SPRINT!",
     "SELL YOUR COLLECTED SHOES!",
     "THE PLAYER GLIDES IF YOU LET GO WHILE SPRINTING",
+    "IF YOU MISS A BOX ALL OF YOUR CARRIED BOXES FALL"
 };
 
 Vector3 ReadDirection()
@@ -283,13 +284,14 @@ void ResetBox(Vector3& position, Shoe& shoe)
     shoe = PickShoe();
 }
 
-void UpdateBox(Vector3& position, Shoe& shoe, int& misses, float deltaTime, float fallSpeed)
+void UpdateBox(Vector3& position, Shoe& shoe, int& misses, float deltaTime, float fallSpeed, std::vector<Shoe>& carried)
 {
     position.y -= fallSpeed * deltaTime;
 
     if (position.y < BOX_SIZE / 2)
     {
         misses += 1;
+        carried.clear();
         ResetBox(position, shoe);
     }
 }
@@ -732,7 +734,7 @@ int main()
             UpdateDust(puffs, deltaTime);
             UpdateFacing(facing, direction);
             UpdateRunTime(runTime, direction, deltaTime);
-            UpdateBox(boxPosition, boxShoe, misses, deltaTime, fallSpeed);
+            UpdateBox(boxPosition, boxShoe, misses, deltaTime, fallSpeed, carried);
             CheckCatch(boxPosition, boxShoe, playerPosition, carried, fallSpeed);
             CheckSell(playerPosition, carried, money);
             FollowPlayer(camera, playerPosition);
