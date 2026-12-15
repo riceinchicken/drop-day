@@ -137,7 +137,7 @@ const std::vector<Shoe> SHOE_MODELS = {
     { "Gats", WHITE, 720 },
     { "Ramone", LIGHTGRAY, 703 },
     { "Strike Boots", BROWN, 995 },
-    { "Krueger", GREEN, 36045 },
+    { "Krueger", GREEN, 3604 },
     { "YE BAPESTA", PINK, 2665 },
     { "Karhu", BEIGE, 107 },
     { "Futures", GRAY, 440 },
@@ -168,6 +168,12 @@ const int MAX_MISSES = 5;
 const Vector3 SHOP_PLACE = { 0.0f, 1.0f, 8.0f };
 const Vector3 SHOP_SIZE = { 5.5f, 2.0f, 2.5f };
 const float SELL_DISTANCE = 2.0f;
+
+// ----- Upgrades -----
+const int SPEED_PRICE = 7000;
+const float SPEED_STEP = 3.0f;
+const int OFFER_Y = 250;
+const int OFFER_SIZE = 90;
 
 // ----- Game over -----
 const int GAMEOVER_SIZE = 90;
@@ -224,14 +230,16 @@ Vector3 ReadDirection()
     return Vector3Normalize(direction);
 }
 
-float ReadSpeed()
+float ReadSpeed(int speedLevel)
 {
+    float bonus = speedLevel * SPEED_STEP;
+
     if (IsKeyDown(KEY_LEFT_SHIFT))
     {
-        return SPRINT_SPEED;
+        return SPRINT_SPEED + bonus;
     }
 
-    return PLAYER_SPEED;
+    return PLAYER_SPEED + bonus;
 }
 
 void UpdateVelocity(Vector3& velocity, Vector3 direction, float speed, float deltaTime)
@@ -339,11 +347,23 @@ void CheckCatch(Vector3& box, Shoe& shoe, Vector3 player, std::vector<Shoe>& car
     }
 }
 
+bool IsAtShop(Vector3 player)
+{
+    return Vector3Distance(player, SHOP_PLACE) < SELL_DISTANCE;
+}
+
+void CheckBuy(Vector3 player, int& money, int& speedLevel)
+{
+    if (IsAtShop(player) && IsKeyPressed(KEY_ONE) && money >= SPEED_PRICE)
+    {
+        money -= SPEED_PRICE;
+        speedLevel += 1;
+    }
+}
+
 void CheckSell(Vector3 player, std::vector<Shoe>& carried, int& money)
 {
-    float distance = Vector3Distance(player, SHOP_PLACE);
-
-    if (distance < SELL_DISTANCE)
+    if (IsAtShop(player))
     {
         for (int i = 0; i < (int)carried.size(); i++)
         {
@@ -684,7 +704,7 @@ void UpdateDust(std::vector<Puff>& puffs, float deltaTime)
     }
 }
 
-void ResetGame(int& misses, int& money, std::vector<Shoe>& carried, Vector3& box, Shoe& shoe, Vector3& position, Vector3& velocity, float& fallSpeed)
+void ResetGame(int& misses, int& money, std::vector<Shoe>& carried, Vector3& box, Shoe& shoe, Vector3& position, Vector3& velocity, float& fallSpeed, int& speedLevel)
 {
     misses = 0;
     money = 0;
@@ -693,6 +713,7 @@ void ResetGame(int& misses, int& money, std::vector<Shoe>& carried, Vector3& box
     position.z = 0;
     velocity = { 0.0f, 0.0f, 0.0f };
     fallSpeed = BOX_FALL_SPEED;
+    speedLevel = 0;
     ResetBox(box, shoe);
 }
 
@@ -701,6 +722,14 @@ void DrawCentered(const char* text, int y, int size, Color color)
     int width = MeasureText(text, size);
     int x = (WINDOW_WIDTH - width) / 2;
     DrawText(text, x, y, size, color);
+}
+
+void DrawShop(Vector3 player)
+{
+    if (IsAtShop(player))
+    {
+        DrawCentered(TextFormat("1: FASTER LEGS  %i", SPEED_PRICE), OFFER_Y, OFFER_SIZE, GOLD);
+    }
 }
 
 void UpdateRunTime(float& runTime, Vector3 direction, float deltaTime)
@@ -738,6 +767,7 @@ int main()
     float fallSpeed = BOX_FALL_SPEED;
     bool started = false;
     float runTime = 0.0f;
+    int speedLevel = 0;
 
     while (!WindowShouldClose())
     {
@@ -752,7 +782,7 @@ int main()
         if (started && !gameOver)
         {
             Vector3 direction = ReadDirection();
-            float speed = ReadSpeed();
+            float speed = ReadSpeed(speedLevel);
             UpdateVelocity(velocity, direction, speed, deltaTime);
             MovePlayer(playerPosition, velocity, deltaTime);
             AddDust(puffs, playerPosition, direction, velocity);
@@ -762,12 +792,13 @@ int main()
             UpdateBox(boxPosition, boxShoe, misses, deltaTime, fallSpeed, carried, puffs, playerPosition);
             CheckCatch(boxPosition, boxShoe, playerPosition, carried, fallSpeed);
             CheckSell(playerPosition, carried, money);
+            CheckBuy(playerPosition, money, speedLevel);
             FollowPlayer(camera, playerPosition);
         }
 
         if (gameOver && IsKeyPressed(KEY_R))
         {
-            ResetGame(misses, money, carried, boxPosition, boxShoe, playerPosition, velocity, fallSpeed);
+            ResetGame(misses, money, carried, boxPosition, boxShoe, playerPosition, velocity, fallSpeed, speedLevel);
         }
 
         BeginDrawing();
@@ -786,6 +817,7 @@ int main()
             DrawText(TextFormat("Boxes: %i", (int)carried.size()), 20, 20, 40, BLUE);
             DrawText(TextFormat("Money: %i", money), 20, 70, 40, GREEN);
             DrawText(TextFormat("Misses: %i / %i", misses, MAX_MISSES), 20, 120, 40, RED);
+            DrawShop(playerPosition);
             DrawText(TextFormat("%s %i", boxShoe.name, boxShoe.price), 20, BOXFALLING_HEIGHT, BOXFALLING_SIZE, boxShoe.color);
         }
 
