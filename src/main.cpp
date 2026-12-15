@@ -183,24 +183,38 @@ const int PRESSR_Y = 455;
 
 // ----- Start screen -----
 const int TITLE_Y = 40;
-const int TITLE_SIZE = 200;
 const int PRESS_START_Y = 300;
-const int PRESS_START_SIZE = 100;
 const int TITLE_BOUNCE = 10;
 const float TITLE_SPEED = 3.0f;
 
+// ----- UI -----
+const Color UI_TEXT = RAYWHITE;
+const Color UI_ACCENT = VIOLET;
+const float UI_SHADE = 0.5f;
+const int UI_BIG = 140;
+const int UI_MEDIUM = 40;
+const int UI_SMALL = 26;
+
 // ----- How to play -----
 const int HOWTO_BOTTOM = 20;
-const int HOWTO_SIZE = 30;
 const int HOWTO_GAP = 35;
+const int HOWTO_KEY_X = 380;
+const int HOWTO_TEXT_X = 560;
 
-const std::vector<const char*> HOW_TO_PLAY = {
-    "MOVE AROUND BY USING THE ARROW KEYS!",
-    "PRESS SHIFT TO SPRINT!",
-    "SELL YOUR COLLECTED SHOES!",
-    "THE PLAYER GLIDES IF YOU LET GO WHILE SPRINTING",
-    "IF YOU MISS A BOX ALL OF YOUR CARRIED BOXES FALL",
-    "DONT COLLECT THE RED BOXES THEY ARE FAKE!"
+struct Tip
+{
+    const char* key;
+    const char* text;
+};
+
+const std::vector<Tip> HOW_TO_PLAY = {
+    { "ARROWS", "move" },
+    { "SHIFT", "sprint" },
+    { "GLIDE", "let go of sprint" },
+    { "SHOP", "walk in to sell" },
+    { "1", "buy faster legs at the shop" },
+    { "MISS", "you drop every box" },
+    { "RED BOX", "fake, let it fall" }
 };
 
 Vector3 ReadDirection()
@@ -717,11 +731,34 @@ void ResetGame(int& misses, int& money, std::vector<Shoe>& carried, Vector3& box
     ResetBox(box, shoe);
 }
 
+void DrawShade()
+{
+    DrawRectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, Fade(BLACK, UI_SHADE));
+}
+
 void DrawCentered(const char* text, int y, int size, Color color)
 {
     int width = MeasureText(text, size);
     int x = (WINDOW_WIDTH - width) / 2;
     DrawText(text, x, y, size, color);
+}
+
+void DrawStartScreen()
+{
+    DrawShade();
+
+    int bounce = (int)(sinf((float)GetTime() * TITLE_SPEED) * TITLE_BOUNCE);
+    DrawCentered("DROP DAY", TITLE_Y + bounce, UI_BIG, UI_ACCENT);
+    DrawCentered("Press ENTER to start", PRESS_START_Y, UI_MEDIUM, UI_TEXT);
+
+    int count = (int)HOW_TO_PLAY.size();
+
+    for (int i = 0; i < count; i++)
+    {
+        int y = WINDOW_HEIGHT - HOWTO_BOTTOM - (count - i) * HOWTO_GAP;
+        DrawText(HOW_TO_PLAY[i].key, HOWTO_KEY_X, y, UI_SMALL, UI_ACCENT);
+        DrawText(HOW_TO_PLAY[i].text, HOWTO_TEXT_X, y, UI_SMALL, UI_TEXT);
+    }
 }
 
 void DrawShop(Vector3 player)
@@ -823,17 +860,7 @@ int main()
 
         if (!started)
         {
-            int bounce = (int)(sinf((float)GetTime() * TITLE_SPEED) * TITLE_BOUNCE);
-            DrawCentered("DROP DAY", TITLE_Y + bounce, TITLE_SIZE, PURPLE);
-            DrawCentered("Press ENTER to start", PRESS_START_Y + bounce, PRESS_START_SIZE, GOLD);
-
-            int count = (int)HOW_TO_PLAY.size();
-
-            for (int i = 0; i < count; i++)
-            {
-                int y = WINDOW_HEIGHT - HOWTO_BOTTOM - (count - i) * HOWTO_GAP;
-                DrawCentered(HOW_TO_PLAY[i], y, HOWTO_SIZE, GREEN);
-            }
+            DrawStartScreen();
         }
 
         if (gameOver)
