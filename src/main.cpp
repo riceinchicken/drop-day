@@ -116,8 +116,6 @@ const float BOX_FALL_SPEED = 3.0f;
 const int BOX_RANGE = 5;
 const float SHADOW_RADIUS = 0.5f;
 const float SHADOW_HEIGHT = 0.02f;
-const int BOXFALLING_HEIGHT = 160;
-const int BOXFALLING_SIZE = 40;
 const float BOX_SPEED_UP = 0.15f;
 const float BOX_MAX_SPEED = 7.0f;
 
@@ -194,6 +192,17 @@ const float UI_SHADE = 0.5f;
 const int UI_BIG = 140;
 const int UI_MEDIUM = 40;
 const int UI_SMALL = 26;
+const float UI_FAINT = 0.3f;
+
+// ----- HUD -----
+const int HUD_X = 20;
+const int HUD_Y = 20;
+const int HUD_GAP = 50;
+const int HUD_PAD = 10;
+const int HUD_WIDTH = 380;
+const int HUD_DOT_X = 180;
+const int HUD_DOT_GAP = 36;
+const float HUD_DOT_RADIUS = 12.0f;
 
 // ----- How to play -----
 const int HOWTO_BOTTOM = 20;
@@ -743,6 +752,31 @@ void DrawCentered(const char* text, int y, int size, Color color)
     DrawText(text, x, y, size, color);
 }
 
+void DrawHud(std::vector<Shoe>& carried, int money, int misses, Shoe boxShoe)
+{
+    DrawRectangle(HUD_X - HUD_PAD, HUD_Y - HUD_PAD, HUD_WIDTH, 4 * HUD_GAP + HUD_PAD, Fade(BLACK, UI_SHADE));
+
+    DrawText(TextFormat("Boxes: %i", (int)carried.size()), HUD_X, HUD_Y + 0 * HUD_GAP, UI_MEDIUM, UI_TEXT);
+    DrawText(TextFormat("Money: %i", money), HUD_X, HUD_Y + 1 * HUD_GAP, UI_MEDIUM, UI_ACCENT);
+    DrawText("Misses", HUD_X, HUD_Y + 2 * HUD_GAP, UI_MEDIUM, UI_TEXT);
+
+    for (int i = 0; i < MAX_MISSES; i++)
+    {
+        Color color = Fade(UI_TEXT, UI_FAINT);
+
+        if (i < misses)
+        {
+            color = RED;
+        }
+
+        int x = HUD_X + HUD_DOT_X + i * HUD_DOT_GAP;
+        int y = HUD_Y + 2 * HUD_GAP + UI_MEDIUM / 2;
+        DrawCircle(x, y, HUD_DOT_RADIUS, color);
+    }
+
+    DrawText(TextFormat("%s %i", boxShoe.name, boxShoe.price), HUD_X, HUD_Y + 3 * HUD_GAP, UI_MEDIUM, UI_TEXT);
+}
+
 void DrawStartScreen()
 {
     DrawShade();
@@ -851,11 +885,8 @@ int main()
 
         if (started && !gameOver)
         {
-            DrawText(TextFormat("Boxes: %i", (int)carried.size()), 20, 20, 40, BLUE);
-            DrawText(TextFormat("Money: %i", money), 20, 70, 40, GREEN);
-            DrawText(TextFormat("Misses: %i / %i", misses, MAX_MISSES), 20, 120, 40, RED);
+            DrawHud(carried, money, misses, boxShoe);
             DrawShop(playerPosition);
-            DrawText(TextFormat("%s %i", boxShoe.name, boxShoe.price), 20, BOXFALLING_HEIGHT, BOXFALLING_SIZE, boxShoe.color);
         }
 
         if (!started)
